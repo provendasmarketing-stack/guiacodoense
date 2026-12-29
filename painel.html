@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -16,13 +16,13 @@
 body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overflow-x:hidden;margin:0}
 
 /* Header */
-.header{background:linear-gradient(135deg,var(--dk),#1a5c35);padding:20px 32px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+.header{background:linear-gradient(135deg,var(--dk),#1a5c35);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(0,0,0,.15);gap:16px;position:sticky;top:0;z-index:80}
 .header-left h1{font-family:var(--fd);font-size:24px;color:#fff;margin:0;font-weight:900}
 .header-left h1 span{color:var(--gol)}
 .header-left p{font-size:10px;color:var(--gol);text-transform:uppercase;letter-spacing:2px;margin:0 0 4px}
-.header-right{display:flex;align-items:center;gap:16px}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .menu-mobile{display:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif}
-.empresa-badge{background:var(--gl);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.empresa-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .btn-sair{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
 .btn-sair:hover{background:rgba(255,255,255,.1)}
 
@@ -120,6 +120,10 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
 .form-actions{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
 .helper-text{font-size:12px;color:var(--mu);line-height:1.5;margin-top:-8px;margin-bottom:20px}
 .readonly-note{background:#faf7f2;border:1px solid var(--bo);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--mu);margin-bottom:20px;line-height:1.5}
+.lista-card{background:#fff;border:1px solid var(--bo);border-radius:12px;padding:18px;margin-bottom:12px}
+.lista-card h3{font-size:15px;margin-bottom:6px}
+.lista-card p{font-size:13px;color:var(--mu);line-height:1.5;margin-bottom:6px}
+.comentario{background:#faf7f2;border:1px solid var(--bo);border-radius:10px;padding:12px;margin-top:8px;font-size:13px;color:var(--tx)}
 
 /* Empty State */
 .empty-state{text-align:center;padding:60px 20px;color:var(--mu)}
@@ -202,7 +206,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
     <a href="#candidatos" class="menu-item" onclick="showPage('candidatos')">
       <span class="icon">👥</span>
       <span>Candidatos</span>
-      <span class="badge">3</span>
+      <span class="badge">0</span>
     </a>
     
     <a href="#avaliacoes" class="menu-item" onclick="showPage('avaliacoes')">
@@ -217,7 +221,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
     
     <div class="menu-divider"></div>
     
-    <a href="mailto:contato@guiacodoense.com.br?subject=Ajuda%20no%20painel%20empresarial" class="menu-item">
+    <a href="mailto:provendasmarketing@gmail.com?subject=Ajuda%20no%20painel%20empresarial" class="menu-item">
       <span class="icon">❓</span>
       <span>Ajuda</span>
     </a>
@@ -230,14 +234,13 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
 
   <!-- Main Content -->
   <main class="main-content">
+    <div id="painel-alert" class="painel-alert" role="status"></div>
     <!-- Dashboard Page -->
     <div id="page-dashboard" class="page">
       <div class="welcome">
         <h2>Olá! 👋</h2>
         <p>Aqui está o resumo do seu perfil no Guia Codoense</p>
       </div>
-
-      <div id="painel-alert" class="painel-alert"></div>
 
       <div class="status-grid">
         <div class="status-card status-ok">
@@ -268,9 +271,9 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
 
         <div class="metric-card">
           <div class="metric-label">Avaliação média</div>
-          <div class="metric-value" id="metric-rating" style="color:#c8922a">5.0</div>
-          <div style="color:#c8922a;font-size:14px;margin-bottom:4px">★★★★★</div>
-          <div class="metric-subtitle">Avaliação inicial do cadastro</div>
+          <div class="metric-value" id="metric-rating" style="color:#c8922a">–</div>
+          <div id="metric-estrelas" style="color:#c8922a;font-size:14px;margin-bottom:4px"></div>
+          <div class="metric-subtitle" id="metric-rating-texto">Nenhuma avaliação recebida</div>
         </div>
       </div>
 
@@ -282,7 +285,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
 
         <div id="vagas-lista" class="vagas-lista"></div>
 
-        <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="openModal('modal-vaga')">+ Publicar nova vaga</button>
+        <button class="btn btn-primary" style="width:100%;margin-top:12px" onclick="abrirNovaVaga()">+ Publicar nova vaga</button>
       </div>
 
       <!-- Ofertas -->
@@ -293,7 +296,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
 
         <div id="ofertas-lista" class="ofertas-lista"></div>
 
-        <button class="btn btn-secondary" style="width:100%;margin-top:12px" onclick="openModal('modal-oferta')">🔥 Criar nova oferta</button>
+        <button class="btn btn-secondary" style="width:100%;margin-top:12px" onclick="abrirNovaOferta()">🔥 Criar nova oferta</button>
       </div>
 
       <!-- Status do Plano -->
@@ -303,7 +306,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
             <div class="plano-badge-big" id="plano-nome">PLANO BÁSICO</div>
             <div class="plano-desc" id="plano-desc">Seu perfil está cadastrado no Guia Codoense.</div>
           </div>
-          <button class="btn btn-secondary" style="flex-shrink:0" onclick="mostrarInteressePlano()">Upgrade ⭐</button>
+          <button class="btn btn-secondary" style="flex-shrink:0" onclick="showPage('plano')">Upgrade ⭐</button>
         </div>
         <div class="progress-bar">
           <div class="progress-fill" id="plano-progress" style="width:40%"></div>
@@ -318,7 +321,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
         </div>
         <div class="quick-actions">
           <button class="btn btn-outline" onclick="showPage('perfil')">✏️ Editar perfil</button>
-          <button class="btn btn-outline" onclick="openModal('modal-oferta')">🔥 Nova oferta</button>
+          <button class="btn btn-outline" onclick="abrirNovaOferta()">🔥 Nova oferta</button>
           <button class="btn btn-outline" onclick="compartilharPerfil()">🔗 Compartilhar</button>
         </div>
       </div>
@@ -399,7 +402,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
       <div class="empty-state">
         <div class="icon">💼</div>
         <p>Use o botão abaixo para criar uma vaga. Ela também aparecerá no resumo do dashboard.</p>
-        <button class="btn btn-primary" onclick="openModal('modal-vaga')">+ Publicar nova vaga</button>
+        <button class="btn btn-primary" onclick="abrirNovaVaga()">+ Publicar nova vaga</button>
       </div>
       <div id="vagas-lista-page" class="vagas-lista"></div>
     </div>
@@ -412,7 +415,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
       <div class="empty-state">
         <div class="icon">🔥</div>
         <p>Crie uma oferta simples com preço, validade e descrição.</p>
-        <button class="btn btn-secondary" onclick="openModal('modal-oferta')">🔥 Criar nova oferta</button>
+        <button class="btn btn-secondary" onclick="abrirNovaOferta()">🔥 Criar nova oferta</button>
       </div>
       <div id="ofertas-lista-page" class="ofertas-lista"></div>
     </div>
@@ -422,10 +425,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
         <h2>👥 Candidatos</h2>
         <p>Veja quem se candidatou às suas vagas</p>
       </div>
-      <div class="empty-state">
-        <div class="icon">👥</div>
-        <p>Os candidatos das vagas aparecerão aqui quando o fluxo público estiver conectado.</p>
-      </div>
+      <div id="candidatos-lista"></div>
     </div>
 
     <div id="page-avaliacoes" class="page" style="display:none">
@@ -433,10 +433,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
         <h2>⭐ Avaliações</h2>
         <p>Veja o que seus clientes estão dizendo</p>
       </div>
-      <div class="empty-state">
-        <div class="icon">⭐</div>
-        <p>As avaliações dos clientes aparecerão aqui quando a medição pública estiver conectada.</p>
-      </div>
+      <div id="avaliacoes-lista"></div>
     </div>
 
     <div id="page-plano" class="page" style="display:none">
@@ -446,8 +443,17 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
       </div>
       <div class="empty-state">
         <div class="icon">💎</div>
-        <p>Seu plano atual aparece no dashboard. Para destaque comercial, use o botão de upgrade.</p>
-        <button class="btn btn-secondary" onclick="showPage('dashboard');mostrarInteressePlano()">Upgrade ⭐</button>
+        <p id="assinatura-status" role="status">Carregando seu plano...</p>
+        <div class="form-group">
+          <label for="assinatura-plano">Escolha seu plano mensal</label>
+          <select id="assinatura-plano">
+            <option value="destaque">Destaque — R$ 49/mês</option>
+            <option value="premium">Premium — R$ 129/mês</option>
+          </select>
+        </div>
+        <p>A cobrança é recorrente. O plano será liberado após a confirmação do pagamento. Para cancelar a renovação, gerencie a assinatura na sua conta Mercado Pago.</p>
+        <button id="btn-assinar" class="btn btn-secondary" onclick="assinarPlano()" disabled>Assinaturas online em breve</button>
+        <button class="btn btn-secondary" onclick="mostrarInteressePlano()">Falar com a equipe</button>
       </div>
     </div>
   </main>
@@ -457,7 +463,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
 <div id="modal-vaga" class="modal">
   <div class="modal-content">
     <div class="modal-header">
-      <h3 class="modal-title">💼 Publicar Nova Vaga</h3>
+      <h3 class="modal-title" id="modal-vaga-title">💼 Publicar Nova Vaga</h3>
       <button class="modal-close" onclick="closeModal('modal-vaga')">×</button>
     </div>
     <div class="modal-body">
@@ -495,7 +501,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-vaga')">Cancelar</button>
-      <button class="btn btn-primary" onclick="salvarVaga()">Publicar vaga</button>
+      <button class="btn btn-primary" id="btn-salvar-vaga" onclick="salvarVaga()">Publicar vaga</button>
     </div>
   </div>
 </div>
@@ -504,7 +510,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
 <div id="modal-oferta" class="modal">
   <div class="modal-content">
     <div class="modal-header">
-      <h3 class="modal-title">🔥 Criar Nova Oferta</h3>
+      <h3 class="modal-title" id="modal-oferta-title">🔥 Criar Nova Oferta</h3>
       <button class="modal-close" onclick="closeModal('modal-oferta')">×</button>
     </div>
     <div class="modal-body">
@@ -535,7 +541,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-oferta')">Cancelar</button>
-      <button class="btn btn-secondary" onclick="salvarOferta()">Criar oferta</button>
+      <button class="btn btn-secondary" id="btn-salvar-oferta" onclick="salvarOferta()">Criar oferta</button>
     </div>
   </div>
 </div>
@@ -547,9 +553,15 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
 <script src="./firebase-bridge.js"></script>
 <script>
 let empresaLogada = null;
+let pararObservacaoPlano = null;
 let authInicializada = false;
 let vagasEmpresa = [];
 let ofertasEmpresa = [];
+let candidaturasEmpresa = [];
+let erroCandidaturasEmpresa = false;
+let avaliacoesEmpresa = [];
+let vagaEditandoId = null;
+let ofertaEditandoId = null;
 
 window.addEventListener('DOMContentLoaded', function() {
   verificarAutenticacao();
@@ -596,6 +608,12 @@ function verificarAutenticacao() {
     authInicializada = true;
     empresaLogada = empresa;
     carregarDadosEmpresa();
+    if (pararObservacaoPlano) pararObservacaoPlano();
+    pararObservacaoPlano = window.guiaFirebase.observarPlanoEmpresa(empresa.id, function(atualizada) {
+      empresaLogada = atualizada;
+      atualizarPlano();
+    }, function() { mostrarPainelAlert('Não foi possível atualizar o plano. Recarregue a página.', 'erro'); });
+    if (window.location.hash === '#plano' || new URLSearchParams(window.location.search).has('checkout')) showPage('plano');
   });
 }
 
@@ -604,6 +622,9 @@ function carregarDadosEmpresa() {
 
   vagasEmpresa = [];
   ofertasEmpresa = [];
+  candidaturasEmpresa = [];
+  erroCandidaturasEmpresa = false;
+  avaliacoesEmpresa = [];
 
   const badge = document.querySelector('.empresa-badge');
   if (badge) {
@@ -615,12 +636,13 @@ function carregarDadosEmpresa() {
     welcome.textContent = 'Olá, ' + (empresaLogada.nome || 'Minha empresa') + '! 👋';
   }
 
-  document.getElementById('metric-rating').textContent = Number(empresaLogada.rating || 5).toFixed(1);
   atualizarStatusPublicacao();
   atualizarPlano();
   preencherFormularioPerfil();
   renderVagas();
   renderOfertas();
+  renderCandidatos();
+  renderAvaliacoes();
   carregarDadosOperacionais();
 
   const perfilTitulo = document.querySelector('#page-perfil .welcome p');
@@ -635,18 +657,36 @@ function carregarDadosOperacionais() {
     return;
   }
 
-  Promise.all([
+  Promise.allSettled([
     window.guiaFirebase.listarVagasEmpresa(),
-    window.guiaFirebase.listarOfertasEmpresa()
-  ]).then(function(resultados) {
+    window.guiaFirebase.listarOfertasEmpresa(),
+    window.guiaFirebase.listarCandidaturasEmpresa ? window.guiaFirebase.listarCandidaturasEmpresa() : Promise.resolve([]),
+    window.guiaFirebase.listarAvaliacoesEmpresa ? window.guiaFirebase.listarAvaliacoesEmpresa() : Promise.resolve([])
+  ]).then(function(consultas) {
+    const nomes = ['vagas', 'ofertas', 'candidaturas', 'avaliações'];
+    const falhas = [];
+    const resultados = consultas.map(function(consulta, indice) {
+      if (consulta.status === 'fulfilled') return consulta.value;
+      console.error('Erro ao carregar ' + nomes[indice] + ':', consulta.reason);
+      falhas.push(nomes[indice]);
+      return [];
+    });
+    erroCandidaturasEmpresa = consultas[2].status === 'rejected';
     vagasEmpresa = Array.isArray(resultados[0]) ? resultados[0].filter(function(vaga) {
       return vaga.ativa !== false;
     }) : [];
     ofertasEmpresa = Array.isArray(resultados[1]) ? resultados[1].filter(function(oferta) {
       return oferta.ativa !== false;
     }) : [];
+    candidaturasEmpresa = Array.isArray(resultados[2]) ? resultados[2] : [];
+    avaliacoesEmpresa = Array.isArray(resultados[3]) ? resultados[3] : [];
     renderVagas();
     renderOfertas();
+    renderCandidatos();
+    renderAvaliacoes();
+    if (falhas.length) {
+      mostrarPainelAlert('Não foi possível carregar: ' + falhas.join(', ') + '. Atualize a página para tentar novamente.', 'erro');
+    }
   }).catch(function(error) {
     console.error('Erro ao carregar vagas/ofertas:', error);
     mostrarPainelAlert('Não foi possível carregar vagas e ofertas agora.', 'erro');
@@ -676,16 +716,38 @@ function atualizarStatusPublicacao() {
 
 function atualizarPlano() {
   const plano = empresaLogada.plano || (empresaLogada.premium ? 'Destaque R$49/mês' : 'Básico (Grátis)');
-  const premium = !!empresaLogada.premium || plano.toLowerCase().indexOf('destaque') > -1 || plano.toLowerCase().indexOf('premium') > -1;
+  const assinatura = empresaLogada.assinatura;
+  const premium = !!empresaLogada.premium && (!assinatura || assinatura.validoAte > Date.now());
+  const nomePlano = premium && plano.toLowerCase().indexOf('premium') > -1 ? 'PREMIUM' : 'DESTAQUE';
 
-  document.querySelector('.plano-box .badge').textContent = premium ? 'PLANO DESTAQUE' : 'PLANO BÁSICO';
+  document.querySelector('.plano-box .badge').textContent = premium ? 'PLANO ' + nomePlano : 'PLANO BÁSICO';
   document.querySelector('.plano-box .valor').textContent = premium ? 'Perfil em destaque' : 'Listagem grátis';
-  document.getElementById('plano-nome').textContent = premium ? 'PLANO DESTAQUE ATIVO' : 'PLANO BÁSICO ATIVO';
+  document.getElementById('plano-nome').textContent = premium ? 'PLANO ' + nomePlano + ' ATIVO' : 'PLANO BÁSICO ATIVO';
   document.getElementById('plano-desc').textContent = premium
     ? 'Seu perfil está marcado como destaque no Guia Codoense.'
     : 'Seu perfil está cadastrado. O destaque comercial pode ser ativado pela equipe.';
   document.getElementById('plano-progress').style.width = premium ? '75%' : '40%';
-  document.getElementById('plano-label').textContent = plano;
+  document.getElementById('plano-label').textContent = premium ? plano : 'Básico (Grátis)';
+  const habilitado = !!(window.GUIA_ASSINATURAS || {}).enabled;
+  document.getElementById('btn-assinar').disabled = !habilitado || !!assinatura;
+  document.getElementById('btn-assinar').textContent = !habilitado ? 'Assinaturas online em breve' : assinatura ? 'Assinatura já cadastrada' : 'Continuar para pagamento';
+  document.getElementById('assinatura-status').textContent = assinatura
+    ? (premium ? 'Plano liberado até ' + new Date(assinatura.validoAte).toLocaleDateString('pt-BR') + '.' : 'Sem período pago vigente. Consulte sua assinatura no Mercado Pago.')
+    : new URLSearchParams(location.search).has('checkout') ? 'Aguardando confirmação do pagamento. Esta página atualizará o plano automaticamente.' : 'Plano atual: ' + (premium ? plano : 'Básico (Grátis)');
+}
+
+async function assinarPlano() {
+  if (!empresaLogada) return;
+  const button = document.getElementById('btn-assinar');
+  button.disabled = true;
+  button.textContent = 'Abrindo pagamento...';
+  try {
+    const url = await window.guiaFirebase.criarCheckout(empresaLogada.id, document.getElementById('assinatura-plano').value);
+    window.location.assign(url);
+  } catch (error) {
+    atualizarPlano();
+    document.getElementById('assinatura-status').textContent = error.message;
+  }
 }
 
 function preencherFormularioPerfil() {
@@ -762,12 +824,23 @@ async function salvarVaga() {
   };
 
   try {
-    const vaga = await window.guiaFirebase.criarVagaEmpresa(dados);
-    vagasEmpresa.unshift(vaga);
+    const vaga = vagaEditandoId
+      ? await window.guiaFirebase.atualizarVagaEmpresa(vagaEditandoId, dados)
+      : await window.guiaFirebase.criarVagaEmpresa(dados);
+
+    if (vagaEditandoId) {
+      vagasEmpresa = vagasEmpresa.map(function(item) {
+        return String(item.id) === String(vagaEditandoId) ? vaga : item;
+      });
+    } else {
+      vagasEmpresa.unshift(vaga);
+    }
+
+    vagaEditandoId = null;
     limparModalVaga();
     closeModal('modal-vaga');
     renderVagas();
-    mostrarPainelAlert('Vaga publicada e salva no Firebase.', 'sucesso');
+    mostrarPainelAlert('Vaga salva no Firebase.', 'sucesso');
   } catch (error) {
     console.error('Erro ao salvar vaga:', error);
     mostrarPainelAlert('Não foi possível publicar a vaga agora. Tente novamente.', 'erro');
@@ -799,12 +872,23 @@ async function salvarOferta() {
   };
 
   try {
-    const oferta = await window.guiaFirebase.criarOfertaEmpresa(dados);
-    ofertasEmpresa.unshift(oferta);
+    const oferta = ofertaEditandoId
+      ? await window.guiaFirebase.atualizarOfertaEmpresa(ofertaEditandoId, dados)
+      : await window.guiaFirebase.criarOfertaEmpresa(dados);
+
+    if (ofertaEditandoId) {
+      ofertasEmpresa = ofertasEmpresa.map(function(item) {
+        return String(item.id) === String(ofertaEditandoId) ? oferta : item;
+      });
+    } else {
+      ofertasEmpresa.unshift(oferta);
+    }
+
+    ofertaEditandoId = null;
     limparModalOferta();
     closeModal('modal-oferta');
     renderOfertas();
-    mostrarPainelAlert('Oferta publicada e salva no Firebase.', 'sucesso');
+    mostrarPainelAlert('Oferta salva no Firebase.', 'sucesso');
   } catch (error) {
     console.error('Erro ao salvar oferta:', error);
     mostrarPainelAlert('Não foi possível criar a oferta agora. Tente novamente.', 'erro');
@@ -823,14 +907,15 @@ function renderVagas() {
 
   const html = vagasEmpresa.map(function(vaga) {
     const vagaId = jsString(vaga.id);
+    const candidatos = candidaturasEmpresa.filter(function(item) { return item.vagaId === vaga.id; }).length;
     return '<div class="vaga-card">' +
       '<div class="vaga-icon" style="background:#0f1a3d22">💼</div>' +
       '<div class="vaga-info">' +
       '<div class="vaga-title">' + escapeHtml(vaga.titulo) + '<span class="badge badge-new">Ativa</span></div>' +
-      '<div class="vaga-meta">' + escapeHtml(vaga.contrato || 'Contrato') + ' • ' + escapeHtml(vaga.salario || 'A combinar') + ' • 0 candidatos</div>' +
+      '<div class="vaga-meta">' + escapeHtml(vaga.contrato || 'Contrato') + ' • ' + escapeHtml(vaga.salario || 'A combinar') + ' • ' + candidatos + (candidatos === 1 ? ' candidato' : ' candidatos') + '</div>' +
       '<div class="vaga-badges"><span class="badge badge-count">📍 Codó</span><span class="badge badge-count">⏰ ' + escapeHtml(vaga.turno || 'A combinar') + '</span></div>' +
       '</div>' +
-      '<div class="vaga-actions"><button class="btn btn-ghost" onclick="removerVaga(\'' + vagaId + '\')">Remover</button></div>' +
+      '<div class="vaga-actions"><button class="btn btn-outline" onclick="editarVaga(\'' + vagaId + '\')">Editar</button><button class="btn btn-ghost" onclick="removerVaga(\'' + vagaId + '\')">Remover</button></div>' +
       '</div>';
   }).join('');
 
@@ -864,7 +949,7 @@ function renderOfertas() {
       '</div>' +
       '<div class="oferta-meta">' + (oferta.validade ? 'Válido até ' + escapeHtml(formatarData(oferta.validade)) : 'Validade não informada') + '</div>' +
       '</div>' +
-      '<div class="vaga-actions"><button class="btn btn-ghost" onclick="removerOferta(\'' + ofertaId + '\')">Remover</button></div>' +
+      '<div class="vaga-actions"><button class="btn btn-outline" onclick="editarOferta(\'' + ofertaId + '\')">Editar</button><button class="btn btn-ghost" onclick="removerOferta(\'' + ofertaId + '\')">Remover</button></div>' +
       '</div>';
   }).join('');
 
@@ -886,6 +971,53 @@ function alternarEmptyPage(pageId, vazio) {
   if (empty) {
     empty.style.display = vazio ? 'block' : 'none';
   }
+}
+
+function abrirNovaVaga() {
+  vagaEditandoId = null;
+  limparModalVaga();
+  document.getElementById('modal-vaga-title').textContent = '💼 Publicar Nova Vaga';
+  document.getElementById('btn-salvar-vaga').textContent = 'Publicar vaga';
+  openModal('modal-vaga');
+}
+
+function editarVaga(id) {
+  const vaga = vagasEmpresa.find(function(item) { return String(item.id) === String(id); });
+  if (!vaga) return;
+
+  vagaEditandoId = id;
+  setValor('vaga-titulo', vaga.titulo);
+  setValor('vaga-contrato', vaga.contrato || 'CLT');
+  setValor('vaga-salario', vaga.salario);
+  setValor('vaga-turno', vaga.turno || 'Comercial');
+  setValor('vaga-descricao', vaga.descricao);
+  document.getElementById('modal-vaga-title').textContent = '💼 Editar Vaga';
+  document.getElementById('btn-salvar-vaga').textContent = 'Salvar vaga';
+  openModal('modal-vaga');
+}
+
+function abrirNovaOferta() {
+  ofertaEditandoId = null;
+  limparModalOferta();
+  document.getElementById('modal-oferta-title').textContent = '🔥 Criar Nova Oferta';
+  document.getElementById('btn-salvar-oferta').textContent = 'Criar oferta';
+  openModal('modal-oferta');
+}
+
+function editarOferta(id) {
+  const oferta = ofertasEmpresa.find(function(item) { return String(item.id) === String(id); });
+  if (!oferta) return;
+
+  ofertaEditandoId = id;
+  setValor('oferta-titulo', oferta.titulo);
+  setValor('oferta-icone', oferta.icone || '🔥');
+  setValor('oferta-de', oferta.precoOriginal || oferta.de || '');
+  setValor('oferta-por', oferta.precoPromocional || oferta.por || '');
+  setValor('oferta-descricao', oferta.descricao);
+  setValor('oferta-validade', oferta.validade);
+  document.getElementById('modal-oferta-title').textContent = '🔥 Editar Oferta';
+  document.getElementById('btn-salvar-oferta').textContent = 'Salvar oferta';
+  openModal('modal-oferta');
 }
 
 function removerVaga(id) {
@@ -912,7 +1044,63 @@ function removerOferta(id) {
 
 function atualizarBadgeCandidatos() {
   const badge = document.querySelector('a[href="#candidatos"] .badge');
-  if (badge) badge.textContent = '0';
+  if (badge) badge.textContent = String(candidaturasEmpresa.length || 0);
+}
+
+function renderCandidatos() {
+  atualizarBadgeCandidatos();
+  const lista = document.getElementById('candidatos-lista');
+  if (!lista) return;
+
+  if (erroCandidaturasEmpresa) {
+    lista.innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>Não foi possível consultar as candidaturas. Atualize a página para tentar novamente.</p></div>';
+    return;
+  }
+
+  if (!candidaturasEmpresa.length) {
+    lista.innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>Nenhuma candidatura recebida ainda.</p></div>';
+    return;
+  }
+
+  lista.innerHTML = candidaturasEmpresa.map(function(item) {
+    return '<div class="lista-card">' +
+      '<h3>' + escapeHtml(item.nome || 'Candidato') + '</h3>' +
+      '<p><strong>Vaga:</strong> ' + escapeHtml(item.vaga || 'Não informada') + '</p>' +
+      '<p><strong>WhatsApp:</strong> ' + escapeHtml(formatarTelefone(item.whatsapp || '')) + '</p>' +
+      '<p><strong>Escolaridade:</strong> ' + escapeHtml(item.escolaridade || 'Não informada') + '</p>' +
+      (item.experiencia ? '<p><strong>Experiência:</strong> ' + escapeHtml(item.experiencia) + '</p>' : '') +
+      '</div>';
+  }).join('');
+}
+
+function renderAvaliacoes() {
+  const lista = document.getElementById('avaliacoes-lista');
+  if (!lista) return;
+
+  const comComentario = avaliacoesEmpresa.filter(function(item) {
+    return item.comentario || item.nota;
+  });
+
+  const notas = avaliacoesEmpresa.map(function(item) { return Number(item.nota); }).filter(function(nota) { return nota >= 1 && nota <= 5; });
+  const media = notas.length ? notas.reduce(function(soma, nota) { return soma + nota; }, 0) / notas.length : 0;
+  document.getElementById('metric-rating').textContent = notas.length ? media.toFixed(1) : '–';
+  document.getElementById('metric-estrelas').textContent = notas.length ? '★'.repeat(Math.floor(media)) + '☆'.repeat(5 - Math.floor(media)) : '';
+  document.getElementById('metric-rating-texto').textContent = notas.length
+    ? notas.length + (notas.length === 1 ? ' avaliação recebida' : ' avaliações recebidas')
+    : 'Nenhuma avaliação recebida';
+
+  if (!comComentario.length) {
+    lista.innerHTML = '<div class="empty-state"><div class="icon">⭐</div><p>Nenhuma avaliação recebida ainda.</p></div>';
+    return;
+  }
+
+  lista.innerHTML = comComentario.map(function(item) {
+    return '<div class="lista-card">' +
+      '<h3>' + '★'.repeat(Number(item.nota || 0)) + ' ' + Number(item.nota || 0) + '/5</h3>' +
+      (item.comentario ? '<div class="comentario">' + escapeHtml(item.comentario) + '</div>' : '<p>Sem comentário.</p>') +
+      '<p>' + escapeHtml(item.usuarioNome || item.usuarioEmail || 'Cliente') + '</p>' +
+      '</div>';
+  }).join('');
 }
 
 function fazerLogout() {
@@ -1001,7 +1189,7 @@ function mostrarInteressePlano() {
     empresaNome: empresaLogada.nome || '',
     email: empresaLogada.email || '',
     whatsapp: empresaLogada.whatsapp || '',
-    plano: empresaLogada.plano || 'Upgrade de plano',
+    plano: document.getElementById('assinatura-plano').value === 'premium' ? 'Premium R$129/mês' : 'Destaque R$49/mês',
     origem: 'painel_empresa'
   };
 
@@ -1033,12 +1221,14 @@ function compartilharPerfil() {
 }
 
 function limparModalVaga() {
+  vagaEditandoId = null;
   ['vaga-titulo', 'vaga-salario', 'vaga-descricao'].forEach(function(id) { setValor(id, ''); });
   setValor('vaga-contrato', 'CLT');
   setValor('vaga-turno', 'Comercial');
 }
 
 function limparModalOferta() {
+  ofertaEditandoId = null;
   ['oferta-titulo', 'oferta-icone', 'oferta-de', 'oferta-por', 'oferta-descricao', 'oferta-validade'].forEach(function(id) { setValor(id, ''); });
 }
 

@@ -18,7 +18,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
 .btn{border:none;border-radius:9px;padding:10px 14px;font:600 13px 'DM Sans',sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn-primary{background:var(--g);color:#fff}.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25)}
 .wrap{max-width:960px;margin:0 auto;padding:22px 16px 80px}
-.alert{display:none;margin-bottom:16px;border-radius:10px;padding:12px 14px;font-size:13px;font-weight:600}.alert.show{display:block}.alert.err{background:#fff1f2;color:var(--err);border:1px solid rgba(225,29,72,.2)}
+.alert{display:none;margin-bottom:16px;border-radius:10px;padding:12px 14px;font-size:13px;font-weight:600}.alert.show{display:block}.alert.err{background:#fff1f2;color:var(--err);border:1px solid rgba(225,29,72,.2)}.alert.ok{background:#f0f9f4;color:var(--g);border:1px solid rgba(26,107,60,.2)}
 .welcome{margin-bottom:22px}.welcome h1{font-size:24px;margin-bottom:6px}.welcome p{font-size:14px;color:var(--mu);line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:24px}
 .card{background:#fff;border:1px solid var(--bo);border-radius:12px;padding:18px}
@@ -28,6 +28,10 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
 .quick a{background:#fff;border:1px solid var(--bo);border-radius:10px;padding:14px;text-decoration:none;color:var(--tx);font-size:13px;font-weight:600}
 .quick span{display:block;font-size:22px;margin-bottom:8px}
 .empty{color:var(--mu);font-size:13px;line-height:1.5}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px}
+.field input{width:100%;padding:11px 12px;border:1px solid var(--bo);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:14px}
+.field input:focus{outline:none;border-color:var(--gl);box-shadow:0 0 0 3px rgba(45,158,95,.1)}
 @media(max-width:620px){.header-inner{align-items:flex-start}.brand{font-size:21px}.actions{width:100%;justify-content:flex-start}.btn{padding:9px 12px}.welcome h1{font-size:21px}}
 </style>
 </head>
@@ -35,7 +39,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
 <header class="header">
   <div class="header-inner">
     <div>
-      <div class="eyebrow">Painel da pessoa física</div>
       <div class="brand">Guia <span>Codoense</span></div>
     </div>
     <div class="actions">
@@ -71,6 +74,22 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
   </section>
 
   <section class="card">
+    <h2>Editar meu perfil</h2>
+    <p class="line">Mantenha seus dados atualizados para candidaturas e contato das empresas.</p>
+    <div class="form-grid">
+      <div class="field">
+        <label for="edit-nome">Nome</label>
+        <input id="edit-nome" type="text" placeholder="Seu nome completo">
+      </div>
+      <div class="field">
+        <label for="edit-whatsapp">WhatsApp</label>
+        <input id="edit-whatsapp" type="tel" placeholder="(99) 99999-9999">
+      </div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:14px" onclick="salvarPerfilUsuario()">Salvar perfil</button>
+  </section>
+
+  <section class="card" style="margin-top:14px">
     <h2>Atalhos</h2>
     <div class="quick">
       <a href="index.html#empresas"><span>🏪</span>Ver empresas</a>
@@ -90,7 +109,13 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
 function mostrarErro(texto) {
   var msg = document.getElementById('msg');
   msg.textContent = texto;
-  msg.classList.add('show');
+  msg.className = 'alert err show';
+}
+
+function mostrarOk(texto) {
+  var msg = document.getElementById('msg');
+  msg.textContent = texto;
+  msg.className = 'alert ok show';
 }
 
 function chaveUsuario(base, email) {
@@ -115,6 +140,8 @@ function preencherUsuario(usuario, authUser) {
   document.getElementById('email').textContent = 'E-mail: ' + (email || 'não informado');
   document.getElementById('whatsapp').textContent = 'WhatsApp: ' + (whatsapp || 'não informado');
   document.getElementById('favoritos').textContent = contarFavoritos(email);
+  document.getElementById('edit-nome').value = nome;
+  document.getElementById('edit-whatsapp').value = formatarTelefone(whatsapp);
 
   localStorage.setItem('guia_usuario_nome', nome);
   localStorage.setItem('guia_usuario_email', email);
@@ -127,13 +154,49 @@ function sairUsuario() {
   localStorage.removeItem('guia_usuario_whatsapp');
 
   if (window.guiaFirebase && window.guiaFirebase.isConfigured()) {
-    window.guiaFirebase.signOutUsuario().finally(function() {
+    window.guiaFirebase.signOutUsuario().then(function() {
+      window.location.href = 'index.html';
+    }).catch(function() {
       window.location.href = 'index.html';
     });
     return;
   }
 
   window.location.href = 'index.html';
+}
+
+function formatarTelefone(valor) {
+  var digitos = String(valor || '').replace(/\D/g, '');
+  if (digitos.length === 11) return digitos.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+  if (digitos.length === 10) return digitos.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+  return valor || '';
+}
+
+function salvarPerfilUsuario() {
+  var nome = document.getElementById('edit-nome').value.trim();
+  var whatsapp = document.getElementById('edit-whatsapp').value.replace(/\D/g, '');
+
+  if (!nome || whatsapp.length < 10) {
+    mostrarErro('Informe nome e WhatsApp válido para salvar.');
+    return;
+  }
+
+  if (!window.guiaFirebase || !window.guiaFirebase.atualizarUsuarioAtual) {
+    mostrarErro('Firebase indisponível para salvar o perfil agora.');
+    return;
+  }
+
+  window.guiaFirebase.atualizarUsuarioAtual({
+    nome: nome,
+    whatsapp: whatsapp,
+    tipo: 'pessoa_fisica'
+  }).then(function(usuario) {
+    preencherUsuario(usuario, { email: usuario.email || localStorage.getItem('guia_usuario_email') || '' });
+    mostrarOk('Perfil atualizado com sucesso.');
+  }).catch(function(error) {
+    console.error(error);
+    mostrarErro('Não foi possível salvar seu perfil agora.');
+  });
 }
 
 window.addEventListener('DOMContentLoaded', function() {

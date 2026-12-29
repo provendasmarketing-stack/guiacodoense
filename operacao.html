@@ -67,10 +67,18 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
 .edit-box{margin-top:16px;padding-top:16px;border-top:1px solid var(--bo)}
 .edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .edit-grid .full{grid-column:1/-1}
+.section-title{font-size:17px;font-weight:700;margin-bottom:6px}
+.section-subtitle{font-size:12px;color:var(--mu);line-height:1.6;margin-bottom:14px}
+.candidatura{background:#fff;border:1px solid var(--bo);border-radius:14px;padding:16px}
+.candidatura-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+.candidatura-name{font-size:16px;font-weight:700}
+.candidatura-meta{font-size:12px;color:var(--mu);line-height:1.6;margin-top:4px}
+.candidatura-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:12px;color:var(--mu);line-height:1.7}
+.candidatura-grid strong{color:var(--tx)}
 .empty{padding:34px 20px;text-align:center;font-size:14px;color:var(--mu)}
 .muted{font-size:12px;color:var(--mu)}
 @media(max-width:760px){
-  .topbar,.empresa-top,.empresa-grid,.edit-grid{display:block}
+  .topbar,.empresa-top,.empresa-grid,.edit-grid,.candidatura-top,.candidatura-grid{display:block}
   .empresa-grid{display:block}
   .badges{margin-top:10px}
   .btn-row{margin-top:12px}
@@ -93,7 +101,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
         <div class="muted" id="gestor-email">Carregando acesso...</div>
       </div>
       <div class="btn-row">
-        <button class="btn btn-ghost" onclick="carregarEmpresasOperacao()">Atualizar</button>
+        <button class="btn btn-ghost" onclick="carregarOperacaoGeral()">Atualizar</button>
         <button class="btn btn-primary" onclick="logoutGestor()">Sair</button>
       </div>
     </div>
@@ -102,6 +110,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
       <div class="metric"><div class="metric-label">Pendentes</div><div class="metric-value" id="m-pend">0</div></div>
       <div class="metric"><div class="metric-label">Aprovadas</div><div class="metric-value" id="m-apr">0</div></div>
       <div class="metric"><div class="metric-label">Em destaque</div><div class="metric-value" id="m-des">0</div></div>
+      <div class="metric"><div class="metric-label">Candidaturas</div><div class="metric-value" id="m-cand">0</div></div>
       <div class="metric"><div class="metric-label">Total</div><div class="metric-value" id="m-total">0</div></div>
     </div>
 
@@ -119,6 +128,22 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
       <div class="alert err" id="msg-err"></div>
       <div class="list" id="lista-empresas"></div>
       <div class="empty" id="lista-vazia" style="display:none">Nenhuma empresa encontrada nesse filtro.</div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="section-title">Interesses em planos</div>
+      <div class="section-subtitle">Empresas que pediram Destaque ou Premium no cadastro ou pelo painel. Entre em contato para concluir a venda.</div>
+      <div class="alert err" id="int-err"></div>
+      <div class="list" id="lista-interesses"></div>
+      <div class="empty" id="interesses-vazios" style="display:none">Nenhum pedido de plano até agora.</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Candidaturas recebidas</div>
+      <div class="section-subtitle">Visão interna para acompanhamento do suporte. A empresa deve tratar a candidatura pelo painel empresarial.</div>
+      <div class="alert err" id="cand-err"></div>
+      <div class="list" id="lista-candidaturas"></div>
+      <div class="empty" id="candidaturas-vazias" style="display:none">Nenhuma candidatura registrada até agora.</div>
     </div>
   </div>
 
@@ -154,6 +179,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
 <script>
 let gestorAtual = null;
 let empresasOperacao = [];
+let candidaturasOperacao = [];
 let operacaoSalvando = false;
 let empresaEditandoId = null;
 const emailGestorPadrao = (window.GUIA_ADMIN_EMAILS && window.GUIA_ADMIN_EMAILS[0]) || '';
@@ -190,7 +216,7 @@ window.addEventListener('DOMContentLoaded', function() {
 
     gestorAtual = gestor;
     mostrarOperacao();
-    carregarEmpresasOperacao();
+    carregarOperacaoGeral();
   });
 });
 
@@ -419,6 +445,51 @@ function criarFormularioEdicao(item) {
   return box;
 }
 
+function fmtData(item) {
+  const value = item && (item.createdAt || item.atualizadoEm);
+  if (value && typeof value.toDate === 'function') {
+    return value.toDate().toLocaleString('pt-BR');
+  }
+  if (value && typeof value.seconds === 'number') {
+    return new Date(value.seconds * 1000).toLocaleString('pt-BR');
+  }
+  return 'Data não informada';
+}
+
+function carregarOperacaoGeral() {
+  carregarEmpresasOperacao();
+  carregarCandidaturasOperacao();
+  carregarInteressesOperacao();
+}
+
+function carregarInteressesOperacao() {
+  hideError('int-err');
+  const host = document.getElementById('lista-interesses');
+  const vazia = document.getElementById('interesses-vazios');
+  return window.guiaFirebase.listarInteressesGestor().then(function(lista) {
+    host.textContent = '';
+    vazia.style.display = lista.length ? 'none' : 'block';
+    lista.forEach(function(item) {
+      const card = criarEl('div', 'candidatura');
+      const top = criarEl('div', 'candidatura-top');
+      const info = criarEl('div');
+      info.appendChild(criarEl('div', 'candidatura-name', texto(item.empresaNome || item.nome, 'Empresa não informada')));
+      info.appendChild(criarEl('div', 'candidatura-meta', 'Plano: ' + texto(item.plano, 'Não informado')));
+      info.appendChild(criarEl('div', 'candidatura-meta', 'WhatsApp: ' + fmtContato(item) + ' - E-mail: ' + texto(item.email, 'Não informado')));
+      info.appendChild(criarEl('div', 'candidatura-meta', 'Origem: ' + (item.origem === 'cadastro_empresa' ? 'Cadastro' : item.origem === 'painel_empresa' ? 'Painel da empresa' : texto(item.origem, 'Não informada'))));
+      top.appendChild(info);
+      top.appendChild(criarEl('div', 'muted', fmtData(item)));
+      card.appendChild(top);
+      host.appendChild(card);
+    });
+  }).catch(function(error) {
+    console.error(error);
+    host.textContent = '';
+    vazia.style.display = 'none';
+    showError('int-err', 'Não foi possível carregar os interesses em planos. Verifique se as regras do Firestore foram publicadas.');
+  });
+}
+
 function carregarEmpresasOperacao(opcoes) {
   opcoes = opcoes || {};
   hideError('msg-err');
@@ -439,6 +510,34 @@ function carregarEmpresasOperacao(opcoes) {
     });
 }
 
+function carregarCandidaturasOperacao(opcoes) {
+  opcoes = opcoes || {};
+  hideError('cand-err');
+
+  if (!window.guiaFirebase.listarCandidaturasGestor) {
+    candidaturasOperacao = [];
+    renderMetricas();
+    renderCandidaturasOperacao();
+    return Promise.resolve();
+  }
+
+  return window.guiaFirebase.listarCandidaturasGestor()
+    .then(function(lista) {
+      candidaturasOperacao = lista;
+      renderMetricas();
+      renderCandidaturasOperacao();
+    })
+    .catch(function(error) {
+      console.error(error);
+      candidaturasOperacao = [];
+      renderMetricas();
+      renderCandidaturasOperacao();
+      if (opcoes.mostrarErro !== false) {
+        showError('cand-err', 'Não foi possível carregar as candidaturas. Verifique se as regras do Firestore foram publicadas.');
+      }
+    });
+}
+
 function renderMetricas() {
   const pend = empresasOperacao.filter(function(item) { return !item.aprovado; }).length;
   const apr = empresasOperacao.filter(function(item) { return !!item.aprovado; }).length;
@@ -446,7 +545,44 @@ function renderMetricas() {
   document.getElementById('m-pend').textContent = pend;
   document.getElementById('m-apr').textContent = apr;
   document.getElementById('m-des').textContent = des;
+  document.getElementById('m-cand').textContent = candidaturasOperacao.length;
   document.getElementById('m-total').textContent = empresasOperacao.length;
+}
+
+function renderCandidaturasOperacao() {
+  const host = document.getElementById('lista-candidaturas');
+  const vazia = document.getElementById('candidaturas-vazias');
+  host.textContent = '';
+  vazia.style.display = candidaturasOperacao.length ? 'none' : 'block';
+
+  candidaturasOperacao.forEach(function(item) {
+    const card = criarEl('div', 'candidatura');
+    const top = criarEl('div', 'candidatura-top');
+    const info = criarEl('div');
+    info.appendChild(criarEl('div', 'candidatura-name', texto(item.nome || item.usuarioNome, 'Candidato sem nome')));
+    info.appendChild(criarEl('div', 'candidatura-meta', texto(item.vaga, 'Vaga não informada') + ' - ' + texto(item.empresa, 'Empresa não informada')));
+    top.appendChild(info);
+    top.appendChild(criarEl('div', 'muted', fmtData(item)));
+
+    const grid = criarEl('div', 'candidatura-grid');
+    [
+      ['WhatsApp', fmtContato(item)],
+      ['E-mail', texto(item.email || item.usuarioEmail, 'Não informado')],
+      ['Escolaridade', texto(item.escolaridade, 'Não informada')],
+      ['Idade', texto(item.idade, 'Não informada')],
+      ['Experiência', texto(item.experiencia, 'Não informada')]
+    ].forEach(function(linha) {
+      const div = criarEl('div');
+      const strong = criarEl('strong', '', linha[0] + ': ');
+      div.appendChild(strong);
+      div.appendChild(document.createTextNode(linha[1]));
+      grid.appendChild(div);
+    });
+
+    card.appendChild(top);
+    card.appendChild(grid);
+    host.appendChild(card);
+  });
 }
 
 function renderEmpresasOperacao() {
@@ -507,7 +643,7 @@ function renderEmpresasOperacao() {
     const botoes = criarEl('div', 'btn-row');
     botoes.style.marginTop = '14px';
     botoes.appendChild(criarBotao('Aprovar', 'btn-primary', item.id, { aprovado: true }));
-    botoes.appendChild(criarBotao('Voltar para pendente', 'btn-danger', item.id, { aprovado: false, premium: false }));
+    botoes.appendChild(criarBotao('Voltar para pendente', 'btn-danger', item.id, item.assinatura ? { aprovado: false } : { aprovado: false, premium: false }));
     botoes.appendChild(criarBotao('Marcar destaque', 'btn-go', item.id, { premium: true, aprovado: true }));
     botoes.appendChild(criarBotao('Plano básico', 'btn-ghost', item.id, { premium: false }));
 

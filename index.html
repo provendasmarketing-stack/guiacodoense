@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -268,6 +268,8 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
 .rate button{border:none;background:transparent;color:rgba(255,255,255,.45);cursor:pointer;font-size:16px;line-height:1;padding:0}
 .rate button.on{color:#f5c451!important;text-shadow:0 0 10px rgba(245,196,81,.35)}
 .rate-note{font-size:10px;color:rgba(255,255,255,.55);margin-top:6px}
+.av-comentario{width:100%;margin-top:8px;padding:8px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:rgba(255,255,255,.08);color:#fff;font-family:'DM Sans',sans-serif;font-size:12px;outline:none}
+.av-comentario::placeholder{color:rgba(255,255,255,.45)}
 .locked-note{display:none;background:#f0f7ff;border:1px solid rgba(30,64,175,.12);border-radius:8px;padding:10px 12px;font-size:12px;color:#1e40af;margin-bottom:12px;line-height:1.5}
 .locked-note.on{display:block}
 .v-actions{display:flex;gap:8px;margin-top:12px}
@@ -312,8 +314,8 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
     <div class="bm" id="bmain">
       <div class="bt" id="btrack">
         <div class="bs" style="background:linear-gradient(135deg,#0f2d1a,#1a5c35)"><div class="bsbg" style="background:radial-gradient(circle at 80% 50%,#2d9e5f,transparent 60%)"></div><div class="bsc"><div class="bsey" style="color:#5dd98a">Oportunidade</div><div class="bst" style="color:#fff">Destaque sua<br>empresa em Codó</div><div class="bss" style="color:rgba(255,255,255,.6)">Apareça primeiro para milhares de clientes</div><button class="bsb" style="background:var(--go);color:#fff" onclick="oM('planos')">Ver planos</button></div><div class="bsl">🏆</div></div>
-        <div class="bs" style="background:linear-gradient(135deg,#1a1a0f,#3d3000)"><div class="bsbg" style="background:radial-gradient(circle at 80% 50%,#c8922a,transparent 60%)"></div><div class="bsc"><div class="bsey" style="color:#fbbf24">Destaque</div><div class="bst" style="color:#fff">Restaurante<br>Sabor da Terra</div><div class="bss" style="color:rgba(255,255,255,.6)">Culinária regional · Almoço executivo</div><button class="bsb" style="background:#fff;color:#1a1a0f" onclick="abrirEmpresaPorNome('Restaurante Sabor da Terra',2)">Ver perfil</button></div><div class="bsl">🍽️</div></div>
-        <div class="bs" style="background:linear-gradient(135deg,#0f1a3d,#1a2b5c)"><div class="bsbg" style="background:radial-gradient(circle at 80% 50%,#60a5fa,transparent 60%)"></div><div class="bsc"><div class="bsey" style="color:#93c5fd">Saúde em Codó</div><div class="bst" style="color:#fff">Farmácia<br>São João</div><div class="bss" style="color:rgba(255,255,255,.6)">Delivery · Manipulação · Convênios</div><button class="bsb" style="background:#60a5fa;color:#0f1a3d" onclick="abrirEmpresaPorNome('Farmácia São João',1)">Ver perfil</button></div><div class="bsl">💊</div></div>
+        <div class="bs" style="background:linear-gradient(135deg,#1a1a0f,#3d3000)"><div class="bsbg" style="background:radial-gradient(circle at 80% 50%,#c8922a,transparent 60%)"></div><div class="bsc"><div class="bsey" style="color:#fbbf24">Ofertas</div><div class="bst" style="color:#fff">Promoções das<br>empresas de Codó</div><div class="bss" style="color:rgba(255,255,255,.6)">Veja o que está valendo agora</div><button class="bsb" style="background:#fff;color:#1a1a0f" onclick="irP('ofertas',null)">Ver ofertas</button></div><div class="bsl">🔥</div></div>
+        <div class="bs" style="background:linear-gradient(135deg,#0f1a3d,#1a2b5c)"><div class="bsbg" style="background:radial-gradient(circle at 80% 50%,#60a5fa,transparent 60%)"></div><div class="bsc"><div class="bsey" style="color:#93c5fd">Saúde em Codó</div><div class="bst" style="color:#fff">Encontre serviços<br>de saúde</div><div class="bss" style="color:rgba(255,255,255,.6)">Farmácias, clínicas e academias</div><button class="bsb" style="background:#60a5fa;color:#0f1a3d" onclick="sC(document.getElementById('cat-saude'),'Saúde','emp')">Ver empresas</button></div><div class="bsl">💊</div></div>
         <div class="bs" style="background:linear-gradient(135deg,#2e0f2e,#5c1a5c)"><div class="bsbg" style="background:radial-gradient(circle at 80% 50%,#c084fc,transparent 60%)"></div><div class="bsc"><div class="bsey" style="color:#d8b4fe">Vagas abertas</div><div class="bst" style="color:#fff">Encontre seu<br>próximo emprego</div><div class="bss" style="color:rgba(255,255,255,.6)">Vagas disponíveis em Codó agora</div><button class="bsb" style="background:#c084fc;color:#1a0f1a" onclick="irP('vagas',null)">Ver vagas</button></div><div class="bsl">💼</div></div>
       </div>
       <button class="ba" style="left:8px" onclick="mvB(-1)">‹</button>
@@ -325,7 +327,7 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
     <div class="cp" onclick="sC(this,'__favoritos__','emp')"><div class="cpi">❤️</div><div class="cpl">Favoritos</div></div>
     <div class="cp on" id="cat-todas" onclick="sC(this,'','emp')"><div class="cpi">🏪</div><div class="cpl">Todas</div></div>
     <div class="cp" onclick="sC(this,'Alimentação','emp')"><div class="cpi">🍽️</div><div class="cpl">Alimentação</div></div>
-    <div class="cp" onclick="sC(this,'Saúde','emp')"><div class="cpi">🏥</div><div class="cpl">Saúde</div></div>
+    <div class="cp" id="cat-saude" onclick="sC(this,'Saúde','emp')"><div class="cpi">🏥</div><div class="cpl">Saúde</div></div>
     <div class="cp" onclick="sC(this,'Beleza','emp')"><div class="cpi">💇</div><div class="cpl">Beleza</div></div>
     <div class="cp" onclick="sC(this,'Educação','emp')"><div class="cpi">📚</div><div class="cpl">Educação</div></div>
     <div class="cp" onclick="sC(this,'Serviços','emp')"><div class="cpi">🔧</div><div class="cpl">Serviços</div></div>
@@ -337,8 +339,8 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
 <!-- STATS -->
 <div class="stb">
   <div class="sti"><div class="stn" id="total-emp">–</div><div class="stl">empresas</div></div>
-  <div class="sti"><div class="stn">8</div><div class="stl">vagas abertas</div></div>
-  <div class="sti"><div class="stn" style="color:#e11d48">5</div><div class="stl">ofertas hoje</div></div>
+  <div class="sti"><div class="stn" id="total-vagas">–</div><div class="stl">vagas abertas</div></div>
+  <div class="sti"><div class="stn" id="total-ofertas" style="color:#e11d48">–</div><div class="stl">ofertas ativas</div></div>
 </div>
 
 <!-- MAIN -->
@@ -397,7 +399,7 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
           </div>
         </div>
         <div class="checkbox-group" style="margin-bottom:14px">
-          <input type="checkbox" id="l-lembrar">
+          <input type="checkbox" id="l-lembrar" checked>
           <label for="l-lembrar">Lembrar meu acesso neste aparelho</label>
         </div>
         <div style="text-align:right;margin-bottom:14px"><span style="font-size:11px;color:var(--mu);font-weight:600">Recuperação de senha em breve</span></div>
@@ -457,9 +459,9 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
       <div class="form-success" id="fs-usuario">
         <div class="fs-icon">🎉</div>
         <div class="fs-title">Conta criada!</div>
-        <div class="fs-msg">Sua conta de pessoa física foi criada com sucesso.<br>Agora você já pode usar este e-mail e senha nas próximas etapas da plataforma.</div>
-        <div class="fs-detalhe">Seu cadastro foi criado com sucesso. Agora você pode entrar e acompanhar sua conta no painel.</div>
-        <button class="bm2 bcf" style="width:100%;margin-top:20px" onclick="ltab('e',null)">Entrar agora</button>
+        <div class="fs-msg">Sua conta de pessoa física foi criada com sucesso.<br>Você já está conectado na plataforma.</div>
+        <div class="fs-detalhe">Agora você pode favoritar empresas, avaliar perfis e enviar candidaturas.</div>
+        <button class="bm2 bcf" style="width:100%;margin-top:20px" onclick="window.location.href='usuario.html'">Ir para meu painel</button>
       </div>
       <div class="form-success" id="fs-login-usuario">
         <div class="fs-icon">✅</div>
@@ -669,110 +671,102 @@ function erroFirebasePadrao() {
 // ===== DADOS =====
 var AV = [{bg:'#1a3d2b',c:'#5dd98a'},{bg:'#1a2b4a',c:'#60a5fa'},{bg:'#3d1a1a',c:'#f87171'},{bg:'#3d2e1a',c:'#fbbf24'},{bg:'#2e1a3d',c:'#c084fc'},{bg:'#1a3d38',c:'#34d399'}];
 
-var ofertas = [
-  {id:1,e:"🍱",n:"Marmita Executiva",emp:"Sabor da Terra",de:20,por:16,desc:"Marmita completa com arroz, feijão, carne e salada. Válido para retirada ou delivery.",val:"Hoje até 14h",bg:"#3d2200",tel:"99991234567"},
-  {id:2,e:"💊",n:"Kit Vitaminas C+D",emp:"Farmácia São João",de:45,por:32,desc:"Suplementação completa para imunidade. Estoque limitado.",val:"Hoje",bg:"#0f1a3d",tel:"99987654321"},
-  {id:3,e:"✂️",n:"Corte + Escova",emp:"Studio Beleza",de:60,por:42,desc:"Corte feminino com escova modeladora. Agendar pelo WhatsApp.",val:"Hoje e amanhã",bg:"#2e0f2e",tel:"99992345678"},
-  {id:4,e:"🐾",n:"Banho + Tosa",emp:"Pet Shop Amigo Fiel",de:55,por:38,desc:"Para cães de pequeno e médio porte.",val:"Hoje",bg:"#1a1a3d",tel:"99990123456"},
-  {id:5,e:"📚",n:"Matrícula 30% OFF",emp:"Escola Alpha",de:200,por:140,desc:"Inglês ou Espanhol. Primeira mensalidade com desconto.",val:"Esta semana",bg:"#0f2d1a",tel:"99988881234"}
-];
-
-var vagas = [
-  {id:1,t:"Atendente de Farmácia",emp:"Farmácia São João",tp:"CLT",tu:"Tarde",sal:"R$ 1.400",nv:true,desc:"Buscamos atendente com ensino médio completo e boa comunicação.",req:["Ensino médio completo","Disponibilidade de tarde","Boa comunicação"],e:"💊"},
-  {id:2,t:"Cozinheiro(a)",emp:"Sabor da Terra",tp:"CLT",tu:"Manhã",sal:"R$ 1.600",nv:true,desc:"Restaurante regional busca cozinheiro experiente em culinária maranhense.",req:["Experiência em cozinha","Disponibilidade de manhã"],e:"🍽️"},
-  {id:3,t:"Manicure",emp:"Studio Beleza & Estilo",tp:"Autônoma",tu:"Flexível",sal:"Comissão 50%",nv:false,desc:"Studio busca manicure para regime de comissão. Clientela já formada.",req:["Experiência em manicure","Boa apresentação"],e:"💅"},
-  {id:4,t:"Professor de Inglês",emp:"Escola Alpha",tp:"PJ",tu:"Noite",sal:"R$ 40/h",nv:false,desc:"Escola contrata professor de inglês com fluência comprovada.",req:["Fluência em inglês","Experiência em ensino"],e:"📚"},
-  {id:5,t:"Eletricista Residencial",emp:"Elétrica Confiança",tp:"CLT",tu:"Comercial",sal:"R$ 1.800",nv:true,desc:"Contrata eletricista com NR10. Veículo próprio é diferencial.",req:["NR10 atualizado","Experiência residencial"],e:"⚡"},
-  {id:6,t:"Vendedor(a)",emp:"Loja do Lar",tp:"CLT",tu:"Comercial",sal:"R$ 1.320 + comissão",nv:false,desc:"Loja de decoração contrata vendedor comunicativo.",req:["Ensino médio","Experiência em vendas"],e:"🛍️"}
-];
-
-var ofertasExemplo = ofertas.slice();
-var vagasExemplo = vagas.slice();
+var ofertas = [];
+var vagas = [];
+var conteudoStatus = { ofertas: "carregando", vagas: "carregando" };
 var vagaAtual = null;
 var empresas = [];
+var empresasCarregando = false;
+var acaoAposCarregarEmpresas = null;
 var catAtual = '', busca = '', view = 'inicio';
 
-// ===== SUPABASE: CARREGAR EMPRESAS =====
-var dadosExemplo = [
-  {id:1,nome:"Farmácia São João",categoria:"Saúde",descricao:"Medicamentos, perfumaria e atendimento farmacêutico personalizado para toda a família.",whatsapp:"99987654321",endereco:"Rua Coronel Tito, 120 – Centro, Codó/MA",horario:"Seg–Sáb 7h–22h",iniciais:"FSJ",rating:4.8,premium:true,tags:"Delivery,Manipulação,Convênios",av_index:1},
-  {id:2,nome:"Restaurante Sabor da Terra",categoria:"Alimentação",descricao:"Culinária regional com o melhor do Maranhão. Almoço executivo e bufê completo.",whatsapp:"99991234567",endereco:"Av. Getúlio Vargas, 340 – Centro, Codó/MA",horario:"Seg–Dom 11h–15h",iniciais:"ST",rating:4.6,premium:true,tags:"Bufê,Delivery,Marmita",av_index:3},
-  {id:3,nome:"Studio Beleza & Estilo",categoria:"Beleza",descricao:"Corte, coloração, manicure e tratamentos capilares especializados.",whatsapp:"99992345678",endereco:"Rua Jansen Müller, 55 – Cohab, Codó/MA",horario:"Ter–Sáb 8h–18h",iniciais:"SB",rating:4.9,premium:true,tags:"Corte,Coloração,Manicure",av_index:4},
-  {id:4,nome:"Escola de Idiomas Alpha",categoria:"Educação",descricao:"Inglês, espanhol e cursos de reforço escolar para todas as idades.",whatsapp:"99988881234",endereco:"Rua das Flores, 78 – Centro, Codó/MA",horario:"Seg–Sex 7h–21h",iniciais:"EA",rating:4.5,premium:false,tags:"Inglês,Espanhol,Reforço",av_index:5},
-  {id:5,nome:"Dr. Carlos Mendes",categoria:"Profissionais",descricao:"Clínico geral e médico de família. Consultas particulares e por convênio.",whatsapp:"99993456789",endereco:"Rua Hospital, 10 – Centro, Codó/MA",horario:"Seg–Sex 8h–17h",iniciais:"CM",rating:4.7,premium:false,tags:"Clínico Geral,Convênio",av_index:0},
-  {id:6,nome:"Açougue do Zé",categoria:"Alimentação",descricao:"Cortes frescos e selecionados de bovino, suíno e frango todo dia.",whatsapp:"99994567890",endereco:"Mercado Central, box 12 – Codó/MA",horario:"Seg–Sáb 6h–13h",iniciais:"AZ",rating:4.4,premium:false,tags:"Boi,Frango,Suíno",av_index:3},
-  {id:7,nome:"Elétrica Confiança",categoria:"Serviços",descricao:"Instalações elétricas residenciais e comerciais. Orçamento gratuito.",whatsapp:"99995678901",endereco:"Rua Nova, 33 – Jardim, Codó/MA",horario:"Seg–Sáb 8h–18h",iniciais:"EC",rating:4.3,premium:false,tags:"Residencial,Comercial",av_index:1},
-  {id:8,nome:"Loja do Lar",categoria:"Comércio",descricao:"Utilidades domésticas, decoração e presentes para toda a família.",whatsapp:"99996789012",endereco:"Av. Principal, 200 – Centro, Codó/MA",horario:"Seg–Sáb 8h–18h",iniciais:"LL",rating:4.2,premium:false,tags:"Decoração,Presentes",av_index:0},
-  {id:9,nome:"Psicóloga Ana Beatriz",categoria:"Profissionais",descricao:"Atendimento clínico para adultos, adolescentes e casais. Online e presencial.",whatsapp:"99997890123",endereco:"Rua 14 de Julho, 88 – Centro, Codó/MA",horario:"Seg–Sex 8h–18h",iniciais:"AB",rating:5.0,premium:false,tags:"Adultos,Casais,Online",av_index:2},
-  {id:10,nome:"Academia Força Total",categoria:"Saúde",descricao:"Musculação, aeróbico e aulas coletivas. Avaliação física gratuita.",whatsapp:"99998901234",endereco:"Av. dos Esportes, 55 – Codó/MA",horario:"Seg–Sex 5h30–22h / Sáb 7h–12h",iniciais:"FT",rating:4.6,premium:false,tags:"Musculação,Aeróbico",av_index:0},
-  {id:11,nome:"Contabilidade Matos",categoria:"Serviços",descricao:"MEI, abertura de empresa, declaração de IR e assessoria contábil.",whatsapp:"99999012345",endereco:"Rua do Comércio, 15 – Sala 3, Codó/MA",horario:"Seg–Sex 8h–17h",iniciais:"CM",rating:4.5,premium:false,tags:"MEI,IR,Empresa",av_index:5},
-  {id:12,nome:"Pet Shop Amigo Fiel",categoria:"Serviços",descricao:"Banho, tosa, vacinas e produtos para pets de estimação.",whatsapp:"99990123456",endereco:"Rua dos Animais, 22 – Bairro Novo, Codó/MA",horario:"Ter–Dom 8h–18h",iniciais:"PF",rating:4.8,premium:false,tags:"Banho,Tosa,Vacinas",av_index:4}
-];
+// ===== FIREBASE: CARREGAR EMPRESAS =====
+var erroEmpresas = false;
+var notasEmpresas = null;
 
 function carregarEmpresas() {
+  empresasCarregando = true;
   document.getElementById('loading').style.display = 'block';
   document.getElementById('sd').style.display = 'none';
   document.getElementById('sn').style.display = 'none';
 
   if (!firebaseDisponivel()) {
-    document.getElementById('loading').style.display = 'none';
-    empresas = dadosExemplo;
-    document.getElementById('total-emp').textContent = empresas.length;
-    rE();
+    erroEmpresas = true;
+    finalizarCarregamentoEmpresas([]);
     return;
   }
 
-  window.guiaFirebase.carregarEmpresasAprovadas()
-    .then(function(data) {
-      document.getElementById('loading').style.display = 'none';
-      empresas = Array.isArray(data) ? data : dadosExemplo;
-      document.getElementById('total-emp').textContent = empresas.length;
-      rE();
-    })
-    .catch(function() {
-      document.getElementById('loading').style.display = 'none';
-      empresas = dadosExemplo;
-      document.getElementById('total-emp').textContent = empresas.length;
-      rE();
-    });
+  window.guiaFirebase.carregarEmpresasAprovadas().then(finalizarCarregamentoEmpresas, function(error) {
+    console.error('Erro ao carregar empresas:', error);
+    erroEmpresas = true;
+    finalizarCarregamentoEmpresas([]);
+  });
+}
+
+function finalizarCarregamentoEmpresas(lista) {
+  empresasCarregando = false;
+  document.getElementById('loading').style.display = 'none';
+  empresas = Array.isArray(lista) ? lista : [];
+  rE();
+  if (acaoAposCarregarEmpresas) {
+    var acao = acaoAposCarregarEmpresas;
+    acaoAposCarregarEmpresas = null;
+    acao();
+  }
+}
+
+function carregarNotas() {
+  if (!firebaseDisponivel() || !window.guiaFirebase.carregarNotasPublicas) return Promise.resolve();
+  return window.guiaFirebase.carregarNotasPublicas().then(function(notas) {
+    notasEmpresas = notas;
+    rE();
+  }).catch(function(error) {
+    // Sem as notas o guia continua funcionando; a nota apenas não aparece.
+    console.error('Erro ao carregar notas:', error);
+  });
 }
 
 function carregarConteudoPublico() {
-  if (!firebaseDisponivel() || !window.guiaFirebase.carregarVagasPublicas || !window.guiaFirebase.carregarOfertasPublicas) {
-    ofertas = ofertasExemplo.slice();
-    vagas = vagasExemplo.slice();
+  if (!firebaseDisponivel()) {
+    conteudoStatus.ofertas = conteudoStatus.vagas = 'erro';
     rView();
     return;
   }
 
-  window.guiaFirebase.carregarOfertasPublicas()
-    .then(function(lista) {
-      if (Array.isArray(lista) && lista.length) {
-        ofertas = lista.map(mapOfertaPublica);
-      } else {
-        ofertas = ofertasExemplo.slice();
-      }
-      rView();
-    })
-    .catch(function(error) {
-      console.error('Erro ao carregar ofertas públicas:', error);
-      ofertas = ofertasExemplo.slice();
-      rView();
-    });
+  window.guiaFirebase.carregarOfertasPublicas().then(function(lista) {
+    ofertas = lista.filter(ofertaVigente).map(mapOfertaPublica);
+    conteudoStatus.ofertas = 'ok';
+    rView();
+  }).catch(function(error) {
+    console.error('Erro ao carregar ofertas públicas:', error);
+    conteudoStatus.ofertas = 'erro';
+    rView();
+  });
 
-  window.guiaFirebase.carregarVagasPublicas()
-    .then(function(lista) {
-      if (Array.isArray(lista) && lista.length) {
-        vagas = lista.map(mapVagaPublica);
-      } else {
-        vagas = vagasExemplo.slice();
-      }
-      rView();
-    })
-    .catch(function(error) {
-      console.error('Erro ao carregar vagas públicas:', error);
-      vagas = vagasExemplo.slice();
-      rView();
-    });
+  window.guiaFirebase.carregarVagasPublicas().then(function(lista) {
+    vagas = lista.map(mapVagaPublica);
+    conteudoStatus.vagas = 'ok';
+    rView();
+  }).catch(function(error) {
+    console.error('Erro ao carregar vagas públicas:', error);
+    conteudoStatus.vagas = 'erro';
+    rView();
+  });
+}
+
+function ofertaVigente(item) {
+  var d = new Date();
+  var hoje = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  return !/^\d{4}-\d{2}-\d{2}$/.test(item.validade || '') || item.validade >= hoje;
+}
+
+function avisoConteudo(tipo) {
+  var textos = {
+    carregando: 'Carregando ' + tipo + '...',
+    erro: 'Não foi possível carregar as ' + tipo + ' agora. Atualize a página para tentar novamente.',
+    ok: tipo === 'vagas' ? 'Nenhuma vaga aberta no momento.' : 'Nenhuma oferta ativa no momento.'
+  };
+  return '<div class="empty" style="width:100%;padding:20px">' + textos[conteudoStatus[tipo]] + '</div>';
 }
 
 function mapOfertaPublica(item, idx) {
@@ -804,6 +798,7 @@ function mapVagaPublica(item, idx) {
     req: ['Entrar em contato para mais detalhes'],
     e: item.icone || '💼',
     empresaId: item.empresaId || '',
+    empresaAuthUid: item.empresaAuthUid || '',
     empresaWhatsapp: item.empresaWhatsapp || ''
   };
 }
@@ -897,7 +892,6 @@ function enviarCadastro() {
     iniciais: iniciais,
     aprovado: false,
     premium: false,
-    rating: 5.0,
     av_index: Math.floor(Math.random() * 6)
   };
 
@@ -952,10 +946,15 @@ function enviarUsuario() {
   };
 
   window.guiaFirebase.registrarUsuario(dados)
-    .then(function() {
+    .then(function(usuario) {
+      usuario = usuario || dados;
+      localStorage.setItem('guia_usuario_nome', usuario.nome || nome);
+      localStorage.setItem('guia_usuario_email', usuario.email || email);
+      localStorage.setItem('guia_usuario_whatsapp', usuario.whatsapp || wpp.replace(/\D/g,''));
       var fb = document.getElementById('lp-c');
       fb.classList.add('hide');
       document.getElementById('fs-usuario').classList.add('on');
+      atualizarEstadoUsuario();
     })
     .catch(function(err) {
       console.error(err);
@@ -1017,6 +1016,16 @@ function entrarUsuario() {
 function enviarCandidatura() {
   var ok = true;
   document.getElementById('err-vaga').classList.remove('on');
+  if (!usuarioLogado()) {
+    document.getElementById('err-vaga').textContent = 'Para se candidatar, entre ou crie uma conta de pessoa física primeiro.';
+    document.getElementById('err-vaga').classList.add('on');
+    btnReset('btn-vaga', 'Entrar para candidatar-se');
+    document.getElementById('btn-vaga').onclick = function() {
+      cM('vaga');
+      oM('login');
+    };
+    return;
+  }
 
   var nome = document.getElementById('v-nome').value.trim();
   var wpp = document.getElementById('v-wpp').value.trim();
@@ -1045,6 +1054,9 @@ function enviarCandidatura() {
     experiencia: document.getElementById('v-exp').value.trim(),
     vaga: vagaAtual ? vagaAtual.t : '',
     empresa: vagaAtual ? vagaAtual.emp : '',
+    vagaId: vagaAtual ? String(vagaAtual.id || '') : '',
+    empresaId: vagaAtual ? String(vagaAtual.empresaId || '') : '',
+    empresaAuthUid: vagaAtual ? String(vagaAtual.empresaAuthUid || '') : '',
     usuarioNome: usuario.nome || '',
     usuarioEmail: usuario.email || ''
   };
@@ -1056,7 +1068,14 @@ function enviarCandidatura() {
     .catch(function(err) {
       console.error(err);
       btnReset('btn-vaga', 'Enviar candidatura ✓');
-      document.getElementById('err-vaga').textContent = 'Erro ao enviar. Tente novamente.';
+      document.getElementById('err-vaga').textContent =
+        err && err.code === 'permission-denied'
+          ? 'O Firebase bloqueou a candidatura. A administração precisa conferir as regras publicadas e a disponibilidade da vaga.'
+          : err && err.code === 'candidatura/vaga-indisponivel'
+            ? 'Esta vaga não está disponível para candidaturas. Atualize a página e escolha uma vaga aberta.'
+            : err && (err.code === 'unauthenticated' || String(err.code || '').indexOf('auth/') === 0)
+              ? 'Sua sessão expirou ou mudou. Entre novamente e envie a candidatura.'
+              : 'Não foi possível enviar a candidatura. Confira sua conexão e tente novamente.';
       document.getElementById('err-vaga').classList.add('on');
     });
 }
@@ -1086,7 +1105,7 @@ function resetLoginUsuario(){
       el.classList.remove('erro');
     }
   });
-  document.getElementById('l-lembrar').checked = false;
+  document.getElementById('l-lembrar').checked = true;
   document.querySelectorAll('#lp-e .err-msg').forEach(function(e){e.classList.remove('on');});
   document.getElementById('err-login').classList.remove('on');
   document.getElementById('err-login').textContent = 'Confira seu e-mail e sua senha para entrar.';
@@ -1182,30 +1201,75 @@ function getAvaliacoes(){
   }
 }
 function getAvaliacaoUsuario(id){
-  return getAvaliacoes()[String(id)] || 0;
+  var item = getAvaliacoes()[String(id)];
+  if (!item) return 0;
+  if (typeof item === 'number') return item;
+  return item.nota || 0;
 }
-function getRatingEmpresa(d){
-  var rating = getAvaliacaoUsuario(d.id) || d.rating || 0;
-  rating = parseFloat(rating);
-  if (!isFinite(rating)) rating = 0;
-  return Math.max(0, Math.min(5, rating));
+function getComentarioAvaliacao(id){
+  var item = getAvaliacoes()[String(id)];
+  if (!item || typeof item !== 'object') return '';
+  return item.comentario || '';
 }
+function notaHtml(d){
+  if (!notasEmpresas) return '';
+  var resumo = notasEmpresas[String(d.id)];
+  if (!resumo || !resumo.total) return 'Sem avaliações';
+  var media = resumo.soma / resumo.total;
+  return stars(media) + ' ' + media.toFixed(1) + ' (' + resumo.total + ')';
+}
+var empresaAberta = '';
+var avaliacaoEnviando = false;
 function salvarAvaliacao(id, nota){
-  var mapa = getAvaliacoes();
+  if (avaliacaoEnviando) return;
   id = String(id);
-  mapa[id] = nota;
-  localStorage.setItem(chaveUsuario('guia_avaliacoes_empresas'), JSON.stringify(mapa));
-  rE();
-  abrirEmpresa(id);
+  if (!usuarioLogado()) {
+    cM('detail');
+    oM('login');
+    document.getElementById('err-login').textContent = 'Entre ou crie uma conta de pessoa física para avaliar empresas.';
+    document.getElementById('err-login').classList.add('on');
+    return;
+  }
+  var comentarioEl = document.getElementById('comentario-avaliacao');
+  var comentario = comentarioEl ? comentarioEl.value.trim().slice(0, 90) : '';
+  function avisar(texto) {
+    var aviso = document.getElementById('aviso-avaliacao');
+    if (aviso && empresaAberta === id) aviso.textContent = texto;
+  }
+  if (!firebaseDisponivel()) {
+    avisar('Não foi possível enviar sua avaliação agora.');
+    return;
+  }
+  avaliacaoEnviando = true;
+  avisar('Enviando sua avaliação...');
+  window.guiaFirebase.registrarAvaliacao({
+    empresaId: id,
+    usuarioNome: getUsuarioLocal().nome,
+    origem: 'home',
+    nota: nota,
+    comentario: comentario
+  }).then(function() {
+    var mapa = getAvaliacoes();
+    mapa[id] = { nota: nota, comentario: comentario };
+    localStorage.setItem(chaveUsuario('guia_avaliacoes_empresas'), JSON.stringify(mapa));
+    return carregarNotas().then(function() {
+      if (empresaAberta === id && document.getElementById('m-detail').classList.contains('on')) abrirEmpresa(id);
+    });
+  }).catch(function(error) {
+    console.error('Erro ao registrar avaliação:', error);
+    avisar('Não foi possível enviar sua avaliação. Tente novamente.');
+  }).then(function() { avaliacaoEnviando = false; });
 }
 function estrelasInterativas(id){
   var atual = getAvaliacaoUsuario(id);
+  var comentario = getComentarioAvaliacao(id);
   var html = '<div class="rate">';
   for (var i = 1; i <= 5; i++) {
     html += '<button type="button" class="'+(i <= atual ? 'on' : '')+'" onclick="salvarAvaliacao(\''+jsStr(id)+'\','+i+')">★</button>';
   }
   html += '</div>';
-  html += '<div class="rate-note">' + (atual ? 'Sua avaliação: ' + atual + ' estrela' + (atual > 1 ? 's' : '') : 'Toque nas estrelas para avaliar') + '</div>';
+  html += '<input id="comentario-avaliacao" class="av-comentario" maxlength="90" value="'+esc(comentario)+'" placeholder="Comentário opcional, até 90 caracteres">';
+  html += '<div class="rate-note" id="aviso-avaliacao" aria-live="polite">' + (atual ? 'Sua avaliação: ' + atual + ' estrela' + (atual > 1 ? 's' : '') : 'Toque nas estrelas para avaliar') + '</div>';
   return html;
 }
 function toggleSenha(inputId, btn){
@@ -1216,13 +1280,17 @@ function toggleSenha(inputId, btn){
   btn.textContent = mostrando ? '👁' : '🙈';
 }
 function sincronizarUsuarioLogado(){
-  if (!firebaseDisponivel() || !window.guiaFirebase.getUsuarioAtual) {
+  if (!firebaseDisponivel() || !window.guiaFirebase.observarUsuarioLogado) {
     atualizarEstadoUsuario();
     return;
   }
 
-  window.guiaFirebase.getUsuarioAtual()
-    .then(function(usuario){
+  // Aguarda a restauração da sessão antes de atualizar os dados locais.
+  window.guiaFirebase.observarUsuarioLogado(function(usuario, authUser, error){
+      if (error) {
+        atualizarEstadoUsuario();
+        return;
+      }
       if (usuario && usuario.nome) {
         localStorage.setItem('guia_usuario_nome', usuario.nome);
         localStorage.setItem('guia_usuario_email', usuario.email || '');
@@ -1232,9 +1300,6 @@ function sincronizarUsuarioLogado(){
         localStorage.removeItem('guia_usuario_email');
         localStorage.removeItem('guia_usuario_whatsapp');
       }
-      atualizarEstadoUsuario();
-    })
-    .catch(function(){
       atualizarEstadoUsuario();
     });
 }
@@ -1264,14 +1329,6 @@ function abrirWhatsApp(tel,msg){window.open(wppLink(String(tel || '').replace(/\
 function getTags(d){if(!d.tags)return[];if(Array.isArray(d.tags))return d.tags;return d.tags.split(',').map(function(t){return t.trim();});}
 function getIni(d){if(d.iniciais||d.ini)return d.iniciais||d.ini;return String(d.nome||'??').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0];}).join('').toUpperCase()||'??';}
 function getCat(d){return d.categoria||d.cat||'';}
-function abrirEmpresaPorNome(nome, fallbackId){
-  var alvo = String(nome || '').toLowerCase();
-  var achada = empresas.find(function(d){return String(d.nome || '').toLowerCase() === alvo;});
-  if (abrirEmpresa(achada ? achada.id : fallbackId)) return;
-  document.getElementById('si').value = nome || '';
-  busca = String(nome || '').toLowerCase();
-  irP('emp', null);
-}
 function abrirRotaInicial(){
   var hash = (window.location.hash || '').replace('#','').toLowerCase();
   if (!hash) return;
@@ -1293,17 +1350,24 @@ function abrirPrimeiraVaga(){
 
 // ===== RENDERS =====
 function rO(l){
-  document.getElementById('oc').innerHTML=l.map(function(o){
+  document.getElementById('total-ofertas').textContent = conteudoStatus.ofertas === 'ok' ? ofertas.length : '–';
+  document.getElementById('oc').innerHTML=!l.length ? avisoConteudo('ofertas') : l.map(function(o){
     var desconto = pct(o.de,o.por);
-    return '<div class="ocard" onclick="abrirOferta(\''+jsStr(o.id)+'\')"><div class="oimg" style="background:'+esc(o.bg)+'22"><span style="font-size:32px">'+esc(o.e)+'</span>'+(desconto?'<div class="obdg">-'+desconto+'%</div>':'')+'<div class="otmr">⏱ '+(Math.floor(Math.random()*5)+1)+'h</div></div><div class="obody"><div class="oemp">'+esc(o.emp)+'</div><div class="onome">'+esc(o.n)+'</div><div class="oprc">'+(Number(o.de)>0?'<span class="ode">R$ '+esc(o.de)+'</span>':'')+'<span class="opor">R$ '+esc(o.por)+'</span></div></div></div>';
+    return '<div class="ocard" onclick="abrirOferta(\''+jsStr(o.id)+'\')"><div class="oimg" style="background:'+esc(o.bg)+'22"><span style="font-size:32px">'+esc(o.e)+'</span>'+(desconto?'<div class="obdg">-'+desconto+'%</div>':'')+'<div class="otmr">⏱ '+esc(o.val)+'</div></div><div class="obody"><div class="oemp">'+esc(o.emp)+'</div><div class="onome">'+esc(o.n)+'</div><div class="oprc">'+(Number(o.de)>0?'<span class="ode">R$ '+esc(o.de)+'</span>':'')+'<span class="opor">R$ '+esc(o.por)+'</span></div></div></div>';
   }).join('');
 }
 function rV(l){
-  document.getElementById('vc').innerHTML=l.map(function(v){
+  document.getElementById('total-vagas').textContent = conteudoStatus.vagas === 'ok' ? vagas.length : '–';
+  document.getElementById('vc').innerHTML=!l.length ? avisoConteudo('vagas') : l.map(function(v){
     return '<div class="vcard" data-vaga-id="'+esc(v.id)+'"><div class="vic" style="background:'+AV[getItemIndex(v.id)].bg+'">'+esc(v.e)+'</div><div class="vif"><div class="vtit">'+esc(v.t)+'</div><div class="vemp">'+esc(v.emp)+'</div><div class="vtgs">'+(v.nv?'<span class="vtag nv">Nova</span>':'')+'<span class="vtag">'+esc(v.tp)+'</span><span class="vtag">'+esc(v.tu)+'</span></div></div><div class="vright"><div class="vsal">'+esc(v.sal)+'</div><div class="varr">Ver ›</div></div></div>';
   }).join('');
 }
 function rE(){
+  if (empresasCarregando && !empresas.length) {
+    document.getElementById('loading').style.display = 'block';
+    document.getElementById('emp-empty').style.display = 'none';
+    return;
+  }
   var l=empresas.filter(function(d){
     var tags=getTags(d);var cat=getCat(d);
     var nomeBusca = String(d.nome || '').toLowerCase();
@@ -1314,31 +1378,36 @@ function rE(){
   var p=l.filter(function(d){return d.premium;});
   var n=l;
   document.getElementById('cd').innerHTML=p.map(function(d){
-    var tags=getTags(d);var ini=getIni(d);var av=getAvIndex(d.av_index);var rating=getRatingEmpresa(d);var fav=ehFavorita(d.id);
-    return '<div class="dcard" onclick="abrirEmpresa(\''+jsStr(d.id)+'\')"><div class="dacc"></div><div class="dbod"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><div><div class="dbdg">⭐ Destaque</div></div><button class="favb'+(fav?' on':'')+'" onclick="event.stopPropagation();toggleFavorito(\''+jsStr(d.id)+'\')">'+(fav?'❤':'♡')+'</button></div><div class="dh"><div class="dav" style="'+avStyle(av,32)+'">'+esc(ini)+'</div><div><div class="dn">'+esc(d.nome)+'</div><div class="dct">'+esc(getCat(d))+'</div></div></div><div class="ddesc">'+esc(d.descricao)+'</div><div class="dtgs">'+tags.map(function(t){return '<span class="dtag">'+esc(t)+'</span>';}).join('')+'</div><div class="df"><div class="drat">'+stars(rating)+' '+rating.toFixed(1)+'</div><button class="dbtn" onclick="event.stopPropagation();abrirEmpresa(\''+jsStr(d.id)+'\')">Ver perfil</button></div></div></div>';
+    var tags=getTags(d);var ini=getIni(d);var av=getAvIndex(d.av_index);var fav=ehFavorita(d.id);
+    return '<div class="dcard" onclick="abrirEmpresa(\''+jsStr(d.id)+'\')"><div class="dacc"></div><div class="dbod"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px"><div><div class="dbdg">⭐ Destaque</div></div><button class="favb'+(fav?' on':'')+'" onclick="event.stopPropagation();toggleFavorito(\''+jsStr(d.id)+'\')">'+(fav?'❤':'♡')+'</button></div><div class="dh"><div class="dav" style="'+avStyle(av,32)+'">'+esc(ini)+'</div><div><div class="dn">'+esc(d.nome)+'</div><div class="dct">'+esc(getCat(d))+'</div></div></div><div class="ddesc">'+esc(d.descricao)+'</div><div class="dtgs">'+tags.map(function(t){return '<span class="dtag">'+esc(t)+'</span>';}).join('')+'</div><div class="df"><div class="drat">'+notaHtml(d)+'</div><button class="dbtn" onclick="event.stopPropagation();abrirEmpresa(\''+jsStr(d.id)+'\')">Ver perfil</button></div></div></div>';
   }).join('');
   document.getElementById('cn').innerHTML=n.map(function(d){
-    var tags=getTags(d);var ini=getIni(d);var av=getAvIndex(d.av_index);var rating=getRatingEmpresa(d);var fav=ehFavorita(d.id);
-    return '<div class="ncard" onclick="abrirEmpresa(\''+jsStr(d.id)+'\')"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div class="nh" style="margin-bottom:0"><div class="nav" style="'+avStyle(av,30)+'">'+esc(ini)+'</div><div><div class="nn">'+esc(d.nome)+'</div><div class="nct">'+esc(getCat(d))+'</div></div></div><button class="favb-lite'+(fav?' on':'')+'" onclick="event.stopPropagation();toggleFavorito(\''+jsStr(d.id)+'\')">'+(fav?'❤':'♡')+'</button></div><div class="nrat">'+stars(rating)+' '+rating.toFixed(1)+'</div><div class="nds">'+esc(d.descricao)+'</div><div class="ntgs">'+tags.map(function(t){return '<span class="ntag">'+esc(t)+'</span>';}).join('')+'</div><div class="nft"><button class="nbtn" onclick="event.stopPropagation();abrirEmpresa(\''+jsStr(d.id)+'\')">Ver perfil</button></div></div>';
+    var tags=getTags(d);var ini=getIni(d);var av=getAvIndex(d.av_index);var fav=ehFavorita(d.id);
+    return '<div class="ncard" onclick="abrirEmpresa(\''+jsStr(d.id)+'\')"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div class="nh" style="margin-bottom:0"><div class="nav" style="'+avStyle(av,30)+'">'+esc(ini)+'</div><div><div class="nn">'+esc(d.nome)+'</div><div class="nct">'+esc(getCat(d))+'</div></div></div><button class="favb-lite'+(fav?' on':'')+'" onclick="event.stopPropagation();toggleFavorito(\''+jsStr(d.id)+'\')">'+(fav?'❤':'♡')+'</button></div><div class="nrat">'+notaHtml(d)+'</div><div class="nds">'+esc(d.descricao)+'</div><div class="ntgs">'+tags.map(function(t){return '<span class="ntag">'+esc(t)+'</span>';}).join('')+'</div><div class="nft"><button class="nbtn" onclick="event.stopPropagation();abrirEmpresa(\''+jsStr(d.id)+'\')">Ver perfil</button></div></div>';
   }).join('');
   document.getElementById('sd').style.display=p.length?'':'none';
   document.getElementById('sn').style.display=n.length?'':'none';
   document.getElementById('emp-empty').style.display=l.length?'none':'block';
-  document.getElementById('emp-empty').innerHTML=catAtual==='__favoritos__' ? '<div>❤</div>Você ainda não favoritou nenhuma empresa.' : '<div>🔍</div>Nenhuma empresa encontrada.';
+  document.getElementById('emp-empty').innerHTML=catAtual==='__favoritos__' ? '<div>❤</div>Você ainda não favoritou nenhuma empresa.' : erroEmpresas ? '<div>⚠</div>Não foi possível carregar as empresas agora. Atualize a página para tentar novamente.' : '<div>🔍</div>Nenhuma empresa encontrada.';
   document.getElementById('dcnt').textContent=p.length+' empresa'+(p.length!==1?'s':'');
   document.getElementById('ncnt').textContent=n.length+' empresa'+(n.length!==1?'s':'');
-  document.getElementById('total-emp').textContent=empresas.length;
+  document.getElementById('total-emp').textContent=erroEmpresas ? '–' : empresas.length;
 }
 
 // ===== ABRIR MODAIS DE CONTEÚDO =====
 function abrirEmpresa(id){
+  if (empresasCarregando) {
+    acaoAposCarregarEmpresas = function(){ abrirEmpresa(id); };
+    return true;
+  }
   var d=empresas.find(function(x){return String(x.id)===String(id);});if(!d)return false;
-  var av=getAvIndex(d.av_index);var c=AV[av];var ini=getIni(d);var tags=getTags(d);var rating=getRatingEmpresa(d);var fav=ehFavorita(d.id);
+  empresaAberta=String(d.id);
+  var av=getAvIndex(d.av_index);var c=AV[av];var ini=getIni(d);var tags=getTags(d);var fav=ehFavorita(d.id);
   var tel=d.whatsapp||'';var msg='Olá, '+d.nome+'! Vi seu perfil no Guia Codoense e gostaria de mais informações.';
   var contato = '<div class="crow"><div class="cico">📍</div>'+esc(d.endereco)+'</div>'+(d.horario?'<div class="crow"><div class="cico">⏰</div>'+esc(d.horario)+'</div>':'')+(d.instagram?'<div class="crow"><div class="cico">📷</div>'+esc(d.instagram)+'</div>':'');
   var secTags = tags.length ? '<div class="dsec" style="border-bottom:none"><h4>Especialidades</h4><div>'+tags.map(function(t){return '<span class="ntd">'+esc(t)+'</span>';}).join('')+'</div></div>' : '<div class="dsec" style="border-bottom:none"><h4>Categoria</h4><div><span class="ntd">'+esc(getCat(d))+'</span></div></div>';
   document.getElementById('m-din').innerHTML=
-    '<div class="dth"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="dtav" style="background:'+c.bg+';color:'+c.c+'">'+esc(ini)+'</div>'+(d.premium?'<div style="display:inline-flex;align-items:center;background:var(--go);color:#fff;font-size:9px;font-weight:600;padding:2px 9px;border-radius:20px;margin-bottom:6px;text-transform:uppercase">⭐ Destaque</div><br>':'')+'<div class="dtnm">'+esc(d.nome)+'</div><div class="dtct">'+esc(getCat(d))+' · <span style="color:var(--gol)">'+stars(rating)+' '+rating.toFixed(1)+'</span></div></div><button class="favb'+(fav?' on':'')+'" onclick="toggleFavorito(\''+jsStr(d.id)+'\')">'+(fav?'❤':'♡')+'</button></div><div style="margin-top:8px">'+estrelasInterativas(d.id)+'</div></div>'+
+    '<div class="dth"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="dtav" style="background:'+c.bg+';color:'+c.c+'">'+esc(ini)+'</div>'+(d.premium?'<div style="display:inline-flex;align-items:center;background:var(--go);color:#fff;font-size:9px;font-weight:600;padding:2px 9px;border-radius:20px;margin-bottom:6px;text-transform:uppercase">⭐ Destaque</div><br>':'')+'<div class="dtnm">'+esc(d.nome)+'</div><div class="dtct">'+esc(getCat(d))+(notasEmpresas?' · <span style="color:var(--gol)">'+notaHtml(d)+'</span>':'')+'</div></div><button class="favb'+(fav?' on':'')+'" onclick="toggleFavorito(\''+jsStr(d.id)+'\')">'+(fav?'❤':'♡')+'</button></div><div style="margin-top:8px">'+estrelasInterativas(d.id)+'</div></div>'+
     '<div class="dsec"><h4>Sobre</h4><p>'+esc(d.descricao)+'</p></div>'+
     '<div class="dsec"><h4>Contato &amp; Localização</h4>'+contato+'</div>'+
     secTags+
@@ -1371,14 +1440,26 @@ function abrirVaga(id){
   document.getElementById('err-vaga').classList.remove('on');
   esconderSucesso('vaga');
   btnReset('btn-vaga','Enviar candidatura ✓');
-  if (usuario.nome || usuario.whatsapp) {
+  var botaoVaga = document.getElementById('btn-vaga');
+  if (usuarioLogado()) {
     document.getElementById('v-nome').value = usuario.nome || '';
     document.getElementById('v-wpp').value = usuario.whatsapp ? usuario.whatsapp.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3') : '';
     aviso.textContent = 'Preenchemos nome e WhatsApp com os dados da sua conta para agilizar sua candidatura.';
     aviso.classList.add('on');
+    if (botaoVaga) {
+      botaoVaga.onclick = enviarCandidatura;
+      btnReset('btn-vaga','Enviar candidatura ✓');
+    }
   } else {
-    aviso.classList.remove('on');
-    aviso.textContent = '';
+    aviso.textContent = 'Para se candidatar, entre ou crie uma conta de pessoa física. Assim a empresa recebe seus dados corretos.';
+    aviso.classList.add('on');
+    if (botaoVaga) {
+      botaoVaga.onclick = function() {
+        cM('vaga');
+        oM('login');
+      };
+      btnReset('btn-vaga','Entrar para candidatar-se');
+    }
   }
 
   document.getElementById('m-vin').innerHTML=
@@ -1463,6 +1544,7 @@ document.getElementById('vc').addEventListener('click', function(e){
 // ===== INICIAR =====
 carregarEmpresas();
 carregarConteudoPublico();
+carregarNotas();
 rO(ofertas);
 rV(vagas.slice(0,3));
 sincronizarUsuarioLogado();

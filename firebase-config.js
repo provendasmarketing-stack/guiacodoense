@@ -14,7 +14,15 @@ window.GUIA_FIREBASE_COLLECTIONS = {
   candidaturas: "candidaturas",
   interessesPlanos: "interesses_planos",
   vagas: "vagas",
-  ofertas: "ofertas"
+  ofertas: "ofertas",
+  avaliacoes: "avaliacoes",
+  notasEmpresas: "notas_empresas"
+};
+
+// Configuração pública. Nunca adicionar Access Token ou segredo webhook aqui.
+window.GUIA_ASSINATURAS = {
+  enabled: false,
+  checkoutEndpoint: ""
 };
 
 window.GUIA_ADMIN_EMAILS = [

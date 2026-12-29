@@ -33,6 +33,8 @@
   var db = app.firestore();
   collections.vagas = collections.vagas || "vagas";
   collections.ofertas = collections.ofertas || "ofertas";
+  collections.avaliacoes = collections.avaliacoes || "avaliacoes";
+  collections.notasEmpresas = collections.notasEmpresas || "notas_empresas";
   var adminEmails = (window.GUIA_ADMIN_EMAILS || []).map(function(email) {
     return String(email || "").trim().toLowerCase();
   }).filter(Boolean);
@@ -51,6 +53,29 @@
     if (!configured || !sdkAvailable) {
       throw new Error(bridge.getConfigError());
     }
+  }
+
+  function getAuthUserAtual() {
+    if (auth.currentUser) {
+      return Promise.resolve(auth.currentUser);
+    }
+
+    return new Promise(function(resolve) {
+      var encerrado = false;
+      var timeout = setTimeout(function() {
+        if (encerrado) return;
+        encerrado = true;
+        resolve(auth.currentUser || null);
+      }, 2500);
+
+      var unsubscribe = auth.onAuthStateChanged(function(user) {
+        if (encerrado) return;
+        encerrado = true;
+        clearTimeout(timeout);
+        if (typeof unsubscribe === "function") unsubscribe();
+        resolve(user || null);
+      });
+    });
   }
 
   function isAdminEmail(email) {
@@ -260,6 +285,28 @@
     });
   }
 
+  function buscarUsuarioDocRefPorUid(uid, emailFallback) {
+    var docRef = db.collection(collections.usuarios).doc(uid);
+
+    return docRef.get().then(function(doc) {
+      if (doc.exists) {
+        return docRef;
+      }
+
+      return db.collection(collections.usuarios)
+        .where("email", "==", emailFallback || "")
+        .limit(1)
+        .get()
+        .then(function(snapshot) {
+          if (snapshot.empty) {
+            return null;
+          }
+
+          return snapshot.docs[0].ref;
+        });
+    });
+  }
+
   bridge.carregarEmpresasAprovadas = function() {
     ensureConfigured();
 
@@ -289,6 +336,23 @@
     ensureConfigured();
 
     var email = normalizeEmail(dados.email);
+    var planoInteresse = String(dados.plano || "").trim();
+
+    // O plano pago desejado vira um pedido comercial; a empresa sempre comeca no Basico.
+    // Uma falha aqui nao pode desfazer o cadastro que ja foi salvo.
+    function guardarInteresse(empresaId) {
+      if (!planoInteresse || planoInteresse === "Básico (Grátis)") return Promise.resolve();
+      return bridge.registrarInteressePlano({
+        empresaId: empresaId,
+        empresaNome: dados.nome || "",
+        email: email,
+        whatsapp: dados.whatsapp || "",
+        plano: planoInteresse,
+        origem: "cadastro_empresa"
+      }).catch(function(error) {
+        console.error("Cadastro salvo, mas o interesse no plano nao foi registrado:", error);
+      });
+    }
 
     return auth.createUserWithEmailAndPassword(email, senha)
       .then(function(cred) {
@@ -297,6 +361,7 @@
           authUid: cred.user.uid,
           aprovado: false,
           premium: false,
+          plano: "Básico (Grátis)",
           createdAt: nowServer(),
           atualizadoEm: nowServer()
         });
@@ -304,6 +369,9 @@
         delete payload.senha;
 
         return db.collection(collections.empresas).doc(cred.user.uid).set(payload)
+          .then(function() {
+            return guardarInteresse(cred.user.uid);
+          })
           .then(function() {
             return auth.signOut().then(function() {
               return { id: cred.user.uid };
@@ -334,14 +402,40 @@
 
         return db.collection(collections.usuarios).doc(cred.user.uid).set(payload)
           .then(function() {
-            return auth.signOut().then(function() {
-              return { id: cred.user.uid };
-            });
+            return Object.assign({}, payload, { id: cred.user.uid });
           })
           .catch(function(error) {
             return limparCadastroAuthCriado(cred.user, error);
           });
       });
+  };
+
+  bridge.criarCheckout = async function(empresaId, planId) {
+    ensureConfigured();
+    var settings = window.GUIA_ASSINATURAS || {};
+    if (!settings.enabled || !settings.checkoutEndpoint) throw new Error("Assinaturas online ainda não estão disponíveis.");
+    var user = await getAuthUserAtual();
+    if (!user) throw new Error("Entre novamente na sua conta.");
+    var endpoint = new URL(settings.checkoutEndpoint);
+    var local = endpoint.hostname === "127.0.0.1" || endpoint.hostname === "localhost";
+    if (endpoint.protocol !== "https:" && !(local && endpoint.protocol === "http:")) throw new Error("Endereço de checkout inválido.");
+    var response = await fetch(endpoint.href, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + await user.getIdToken() },
+      body: JSON.stringify({ empresaId: empresaId, planId: planId })
+    });
+    var result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Não foi possível abrir o checkout.");
+    var url = new URL(result.url);
+    if (url.protocol !== "https:" || url.hostname !== "www.mercadopago.com.br" || url.username || url.password) throw new Error("Link de pagamento inválido.");
+    return url.href;
+  };
+
+  bridge.observarPlanoEmpresa = function(empresaId, callback, onError) {
+    ensureConfigured();
+    return db.collection(collections.empresas).doc(empresaId).onSnapshot(function(doc) {
+      if (doc.exists) callback(normalizeSnapshot(doc));
+    }, onError);
   };
 
   bridge.registrarInteressePlano = function(dados) {
@@ -358,12 +452,142 @@
   bridge.registrarCandidatura = function(dados) {
     ensureConfigured();
 
-    var payload = Object.assign({}, dados, {
-      createdAt: nowServer(),
-      atualizadoEm: nowServer()
-    });
+    return getAuthUserAtual().then(function(user) {
+      if (!user) {
+        var authError = new Error("Usuario nao autenticado.");
+        authError.code = "unauthenticated";
+        throw authError;
+      }
 
-    return db.collection(collections.candidaturas).add(payload);
+      var vagaId = String(dados && dados.vagaId || "").trim();
+      function vagaIndisponivel() {
+        var error = new Error("Esta vaga nao esta disponivel para candidaturas. Atualize a pagina.");
+        error.code = "candidatura/vaga-indisponivel";
+        return error;
+      }
+      if (!vagaId || vagaId.indexOf("/") !== -1) throw vagaIndisponivel();
+
+      return db.collection(collections.vagas).doc(vagaId).get().then(function(doc) {
+        var vaga = doc.exists ? doc.data() : null;
+        if (!vaga || vaga.ativa !== true || vaga.aprovado !== true ||
+            vaga.empresaAprovada !== true || !vaga.empresaId || !vaga.empresaAuthUid) {
+          throw vagaIndisponivel();
+        }
+        if (!auth.currentUser || auth.currentUser.uid !== user.uid) {
+          var error = new Error("Sua sessao mudou. Entre novamente para enviar a candidatura.");
+          error.code = "auth/user-token-expired";
+          throw error;
+        }
+        // O destino vem da vaga salva, nao de uma copia antiga da home.
+        var payload = Object.assign({}, dados, {
+          vagaId: doc.id,
+          vaga: vaga.titulo || "",
+          empresa: vaga.empresaNome || "",
+          empresaId: vaga.empresaId,
+          empresaAuthUid: vaga.empresaAuthUid,
+          usuarioAuthUid: user.uid,
+          usuarioEmail: user.email || (dados && dados.usuarioEmail || ""),
+          createdAt: nowServer(),
+          atualizadoEm: nowServer()
+        });
+        return db.collection(collections.candidaturas).add(payload);
+      });
+    });
+  };
+
+  bridge.listarCandidaturasEmpresa = function() {
+    ensureConfigured();
+
+    if (!auth.currentUser) {
+      return Promise.reject(erroEmpresaNaoAutenticada());
+    }
+
+    return db.collection(collections.candidaturas)
+      .where("empresaAuthUid", "==", auth.currentUser.uid)
+      .get()
+      .then(function(snapshot) {
+        return ordenarRecentes(snapshot.docs.map(normalizeSnapshot));
+      });
+  };
+
+  bridge.registrarAvaliacao = function(dados) {
+    ensureConfigured();
+
+    var comentario = String(dados && dados.comentario || "").trim().slice(0, 90);
+    var nota = Math.max(1, Math.min(5, Math.round(Number(dados && dados.nota)) || 1));
+    var empresaId = String(dados && dados.empresaId || "").trim();
+
+    return getAuthUserAtual().then(function(user) {
+      if (!user) {
+        var authError = new Error("Usuario nao autenticado.");
+        authError.code = "unauthenticated";
+        throw authError;
+      }
+      if (!empresaId || empresaId.indexOf("/") !== -1) {
+        throw new Error("Empresa invalida.");
+      }
+
+      return db.collection(collections.empresas).doc(empresaId).get().then(function(doc) {
+        if (!doc.exists) throw new Error("Empresa nao encontrada.");
+        var empresa = doc.data() || {};
+        var docId = empresaId + "_" + user.uid;
+        var batch = db.batch();
+
+        batch.set(db.collection(collections.avaliacoes).doc(docId), {
+          empresaId: empresaId,
+          empresaAuthUid: empresa.authUid || empresaId,
+          empresaNome: empresa.nome || "",
+          usuarioAuthUid: user.uid,
+          usuarioNome: String(dados.usuarioNome || "Cliente"),
+          usuarioEmail: user.email || "",
+          origem: String(dados.origem || "home"),
+          nota: nota,
+          comentario: comentario,
+          createdAt: nowServer(),
+          atualizadoEm: nowServer()
+        });
+        // Copia publica: apenas a nota, sem dados de quem avaliou.
+        batch.set(db.collection(collections.notasEmpresas).doc(docId), {
+          empresaId: empresaId,
+          nota: nota,
+          atualizadoEm: nowServer()
+        });
+        return batch.commit();
+      });
+    });
+  };
+
+  // Retorna { empresaId: { soma, total } } para calcular a media na home.
+  bridge.carregarNotasPublicas = function() {
+    ensureConfigured();
+
+    return db.collection(collections.notasEmpresas).get().then(function(snapshot) {
+      var notas = {};
+      snapshot.docs.forEach(function(doc) {
+        var item = doc.data() || {};
+        var nota = Number(item.nota);
+        if (!item.empresaId || !(nota >= 1 && nota <= 5)) return;
+        var resumo = notas[item.empresaId] || (notas[item.empresaId] = { soma: 0, total: 0 });
+        resumo.soma += nota;
+        resumo.total += 1;
+      });
+      return notas;
+    });
+  };
+
+  bridge.listarAvaliacoesEmpresa = function() {
+    ensureConfigured();
+
+    if (!auth.currentUser) {
+      return Promise.reject(erroEmpresaNaoAutenticada());
+    }
+
+    return db.collection(collections.avaliacoes)
+      .where("empresaAuthUid", "==", auth.currentUser.uid)
+      .get()
+      .then(function(snapshot) {
+        return ordenarRecentes(snapshot.docs.map(normalizeSnapshot));
+      });
   };
 
   bridge.listarVagasEmpresa = function() {
@@ -634,11 +858,42 @@
   bridge.getUsuarioAtual = function() {
     ensureConfigured();
 
+    return getAuthUserAtual().then(function(user) {
+      if (!user) {
+        return null;
+      }
+
+      return buscarUsuarioPorUid(user.uid, user.email);
+    });
+  };
+
+  bridge.atualizarUsuarioAtual = function(dados) {
+    ensureConfigured();
+
     if (!auth.currentUser) {
-      return Promise.resolve(null);
+      return Promise.reject(new Error("Usuario nao autenticado."));
     }
 
-    return buscarUsuarioPorUid(auth.currentUser.uid, auth.currentUser.email);
+    return buscarUsuarioDocRefPorUid(auth.currentUser.uid, auth.currentUser.email)
+      .then(function(docRef) {
+        if (!docRef) {
+          var error = new Error("Usuario nao encontrado.");
+          error.code = "usuario/not-found";
+          throw error;
+        }
+
+        var payload = {
+          nome: String(dados && dados.nome || "").trim(),
+          whatsapp: String(dados && dados.whatsapp || "").replace(/\D/g, ""),
+          tipo: dados && dados.tipo ? dados.tipo : "pessoa_fisica",
+          atualizadoEm: nowServer()
+        };
+
+        return docRef.set(payload, { merge: true });
+      })
+      .then(function() {
+        return buscarUsuarioPorUid(auth.currentUser.uid, auth.currentUser.email);
+      });
   };
 
   bridge.observarUsuarioLogado = function(callback) {
@@ -747,6 +1002,16 @@
       });
   };
 
+  bridge.listarCandidaturasGestor = function() {
+    ensureConfigured();
+
+    return db.collection(collections.candidaturas)
+      .get()
+      .then(function(snapshot) {
+        return ordenarRecentes(snapshot.docs.map(normalizeSnapshot));
+      });
+  };
+
   bridge.atualizarEmpresaGestor = function(empresaId, dados) {
     ensureConfigured();
 
@@ -775,7 +1040,43 @@
       }
     });
 
-    return db.collection(collections.empresas).doc(empresaId).set(payload, { merge: true });
+    var empresaRef = db.collection(collections.empresas).doc(empresaId);
+    if (typeof payload.aprovado !== "boolean") {
+      return empresaRef.set(payload, { merge: true });
+    }
+
+    // Vagas e ofertas guardam uma copia da aprovacao: precisam mudar junto com a empresa.
+    return Promise.all([collections.vagas, collections.ofertas].map(function(nome) {
+      return db.collection(nome).where("empresaId", "==", empresaId).get();
+    })).then(function(resultados) {
+      var refs = [];
+      resultados.forEach(function(snapshot) {
+        snapshot.docs.forEach(function(doc) {
+          if (doc.data().empresaAprovada !== payload.aprovado) refs.push(doc.ref);
+        });
+      });
+
+      // Um lote do Firestore aceita ate 500 gravacoes.
+      function gravar(inicio) {
+        var batch = db.batch();
+        if (inicio === 0) batch.set(empresaRef, payload, { merge: true });
+        refs.slice(inicio, inicio + 400).forEach(function(ref) {
+          batch.update(ref, { empresaAprovada: payload.aprovado, atualizadoEm: nowServer() });
+        });
+        return batch.commit().then(function() {
+          if (inicio + 400 < refs.length) return gravar(inicio + 400);
+        });
+      }
+      return gravar(0);
+    });
+  };
+
+  bridge.listarInteressesGestor = function() {
+    ensureConfigured();
+
+    return db.collection(collections.interessesPlanos).get().then(function(snapshot) {
+      return ordenarRecentes(snapshot.docs.map(normalizeSnapshot));
+    });
   };
 
   bridge.signOutEmpresa = function() {

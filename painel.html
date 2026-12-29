@@ -554,7 +554,6 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
 <script>
 let empresaLogada = null;
 let pararObservacaoPlano = null;
-let authInicializada = false;
 let vagasEmpresa = [];
 let ofertasEmpresa = [];
 let candidaturasEmpresa = [];
@@ -577,7 +576,6 @@ function verificarAutenticacao() {
   window.guiaFirebase.observarEmpresaLogada(function(empresa, user, error) {
     if (error) {
       console.error('Erro ao carregar sessão:', error);
-      authInicializada = true;
       alert('Não foi possível carregar os dados da empresa. Entre novamente.');
       window.guiaFirebase.signOutEmpresa().then(function() {
         window.location.href = 'login.html?status=sessao';
@@ -588,15 +586,12 @@ function verificarAutenticacao() {
     }
 
     if (!empresa || !user) {
-      if (authInicializada) {
-        window.location.href = 'login.html?status=sessao';
-      }
-      authInicializada = true;
+      // O Firebase só chama esta função depois de recuperar o login salvo no aparelho.
+      window.location.href = 'login.html?status=sessao';
       return;
     }
 
     if (!empresa.aprovado) {
-      authInicializada = true;
       window.guiaFirebase.signOutEmpresa().then(function() {
         window.location.href = 'login.html?status=analise';
       }).catch(function() {
@@ -605,7 +600,6 @@ function verificarAutenticacao() {
       return;
     }
 
-    authInicializada = true;
     empresaLogada = empresa;
     carregarDadosEmpresa();
     if (pararObservacaoPlano) pararObservacaoPlano();

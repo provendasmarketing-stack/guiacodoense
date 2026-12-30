@@ -307,7 +307,7 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
       </div>
       <div class="ha">
         <button class="bh" style="background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff" onclick="oM('planos')">Planos</button>
-        <button class="bh" style="background:var(--gl);color:#fff" onclick="oM('login')">Entre ou cadastre-se</button>
+        <button class="bh" style="background:var(--gl);color:#fff;max-width:170px;overflow:hidden;text-overflow:ellipsis" id="btn-conta" onclick="abrirAcessoUsuario()">Entre ou cadastre-se</button>
       </div>
     </div>
     <div class="sw">
@@ -316,7 +316,7 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
     </div>
     <div class="bm" id="bmain">
       <div class="bt" id="btrack">
-        <div class="bs" style="background:linear-gradient(135deg,#0f2d1a,#1a5c35)"><div class="bsbg" style="background:radial-gradient(circle at 80% 50%,#2d9e5f,transparent 60%)"></div><div class="bsc"><div class="bsey" style="color:#5dd98a">Oportunidade</div><div class="bst" style="color:#fff">Destaque sua<br>empresa em Codó</div><div class="bss" style="color:rgba(255,255,255,.6)">Apareça primeiro para milhares de clientes</div><button class="bsb" style="background:var(--go);color:#fff" onclick="oM('planos')">Ver planos</button></div><div class="bsl">🏆</div></div>
+        <div class="bs" style="background:linear-gradient(135deg,#0f2d1a,#1a5c35)"><div class="bsbg" style="background:radial-gradient(circle at 80% 50%,#2d9e5f,transparent 60%)"></div><div class="bsc"><div class="bsey" style="color:#5dd98a">Oportunidade</div><div class="bst" style="color:#fff">Destaque sua<br>empresa em Codó</div><div class="bss" style="color:rgba(255,255,255,.6)">Apareça antes na lista de empresas do Guia</div><button class="bsb" style="background:var(--go);color:#fff" onclick="oM('planos')">Ver planos</button></div><div class="bsl">🏆</div></div>
         <div class="bs" style="background:linear-gradient(135deg,#1a1a0f,#3d3000)"><div class="bsbg" style="background:radial-gradient(circle at 80% 50%,#c8922a,transparent 60%)"></div><div class="bsc"><div class="bsey" style="color:#fbbf24">Ofertas</div><div class="bst" style="color:#fff">Promoções das<br>empresas de Codó</div><div class="bss" style="color:rgba(255,255,255,.6)">Veja o que está valendo agora</div><button class="bsb" style="background:#fff;color:#1a1a0f" onclick="irP('ofertas',null)">Ver ofertas</button></div><div class="bsl">🔥</div></div>
         <div class="bs" style="background:linear-gradient(135deg,#0f1a3d,#1a2b5c)"><div class="bsbg" style="background:radial-gradient(circle at 80% 50%,#60a5fa,transparent 60%)"></div><div class="bsc"><div class="bsey" style="color:#93c5fd">Saúde em Codó</div><div class="bst" style="color:#fff">Encontre serviços<br>de saúde</div><div class="bss" style="color:rgba(255,255,255,.6)">Farmácias, clínicas e academias</div><button class="bsb" style="background:#60a5fa;color:#0f1a3d" onclick="sC(document.getElementById('cat-saude'),'Saúde','emp')">Ver empresas</button></div><div class="bsl">💊</div></div>
         <div class="bs" style="background:linear-gradient(135deg,#2e0f2e,#5c1a5c)"><div class="bsbg" style="background:radial-gradient(circle at 80% 50%,#c084fc,transparent 60%)"></div><div class="bsc"><div class="bsey" style="color:#d8b4fe">Vagas abertas</div><div class="bst" style="color:#fff">Encontre seu<br>próximo emprego</div><div class="bss" style="color:rgba(255,255,255,.6)">Vagas disponíveis em Codó agora</div><button class="bsb" style="background:#c084fc;color:#1a0f1a" onclick="irP('vagas',null)">Ver vagas</button></div><div class="bsl">💼</div></div>
@@ -362,7 +362,7 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
   <div class="bftr" id="bftr">
     <div class="bfs" style="background:linear-gradient(90deg,#0f2d1a,#1a5c35)" onclick="oM('planos')"><div class="bfbg" style="background:linear-gradient(90deg,transparent,#2d9e5f)"></div><div class="bfic">⭐</div><div class="bftx"><div class="bftt">Destaque seu negócio!</div><div class="bfsb">A partir de R$ 49/mês</div></div><button class="bfct" style="background:var(--go);color:#fff">Ver</button></div>
     <div class="bfs" style="background:linear-gradient(90deg,#3d0a0a,#7f1d1d)" onclick="abrirPrimeiraVaga()"><div class="bfbg" style="background:linear-gradient(90deg,transparent,#dc2626)"></div><div class="bfic">💼</div><div class="bftx"><div class="bftt">Vagas abertas em Codó</div><div class="bfsb">Veja oportunidades e candidate-se</div></div><button class="bfct" style="background:#f87171;color:#3d0a0a">Ver</button></div>
-    <div class="bfs" style="background:linear-gradient(90deg,#1a1a0f,#2e2200)" onclick="oM('cadastro')"><div class="bfbg" style="background:linear-gradient(90deg,transparent,#c8922a)"></div><div class="bfic">🏪</div><div class="bftx"><div class="bftt">Cadastre sua empresa grátis</div><div class="bfsb">Apareça para toda Codó agora mesmo</div></div><button class="bfct" style="background:#fbbf24;color:#1a1a0f">Cadastrar</button></div>
+    <div class="bfs" style="background:linear-gradient(90deg,#1a1a0f,#2e2200)" onclick="oM('cadastro')"><div class="bfbg" style="background:linear-gradient(90deg,transparent,#c8922a)"></div><div class="bfic">🏪</div><div class="bftx"><div class="bftt">Cadastre sua empresa grátis</div><div class="bfsb">Seja encontrado por quem busca em Codó</div></div><button class="bfct" style="background:#fbbf24;color:#1a1a0f">Cadastrar</button></div>
     <div class="bfs" style="background:linear-gradient(90deg,#0f1a3d,#0f2a5c)" onclick="irP('vagas',null)"><div class="bfbg" style="background:linear-gradient(90deg,transparent,#1d4ed8)"></div><div class="bfic">💼</div><div class="bftx"><div class="bftt">Vagas abertas em Codó</div><div class="bfsb">Confira e candidate-se gratuitamente</div></div><button class="bfct" style="background:#60a5fa;color:#0f1a3d">Ver vagas</button></div>
   </div>
   <div class="bfds" id="bfds"></div>
@@ -465,7 +465,7 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
         <div class="fs-icon">🎉</div>
         <div class="fs-title">Conta criada!</div>
         <div class="fs-msg">Sua conta de pessoa física foi criada com sucesso.<br>Você já está conectado na plataforma.</div>
-        <div class="fs-detalhe">Agora você pode favoritar empresas, avaliar perfis e enviar candidaturas.</div>
+        <div class="fs-detalhe" id="conf-usuario">Agora você pode favoritar empresas, avaliar perfis e enviar candidaturas.</div>
         <button class="bm2 bcf" style="width:100%;margin-top:20px" onclick="window.location.href='usuario.html'">Ir para meu painel</button>
       </div>
       <div class="form-success" id="fs-login-usuario">
@@ -485,7 +485,7 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
     <div class="mhd"><div class="mtt">🏪 Cadastrar empresa</div><button class="mcl" onclick="cM('cadastro')">×</button></div>
     <div class="form-body" id="fb-cadastro">
       <div class="mbod">
-        <p style="font-size:12px;color:var(--mu);margin-bottom:16px;line-height:1.6">Preencha os dados abaixo. O cadastro básico é <strong style="color:var(--g)">100% gratuito</strong> e sua empresa aparecerá no Guia Codoense em até 24h após aprovação.</p>
+        <p style="font-size:12px;color:var(--mu);margin-bottom:16px;line-height:1.6">Preencha os dados abaixo. O cadastro básico é <strong style="color:var(--g)">100% gratuito</strong> e sua empresa aparece no Guia Codoense depois que a equipe aprovar.</p>
         <div class="form-erro-geral" id="err-cadastro">Verifique os campos em vermelho antes de continuar.</div>
         <div class="fi">
           <label>Nome da empresa / profissional <span class="err-msg" id="e-c-nome">⚠ Campo obrigatório</span></label>
@@ -539,12 +539,13 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
         <div class="fi">
           <label>Plano de interesse</label>
           <select id="c-plano">
-            <option value="Básico (Grátis)">Básico – Listagem gratuita</option>
+            <option value="Básico (Grátis)">Básico – Grátis</option>
             <option value="Destaque R$49/mês">Destaque – R$ 49/mês</option>
             <option value="Premium R$129/mês">Premium – R$ 129/mês</option>
           </select>
+          <div class="fi-hint">Destaque e Premium: só registramos o interesse, sem cobrança. A equipe entra em contato.</div>
         </div>
-        <div class="fi-hint" style="margin-bottom:16px">Após o envio, sua empresa entra em análise. Quando for aprovada, esse e-mail e essa senha servirão para acessar o painel.</div>
+        <div class="fi-hint" style="margin-bottom:16px">Com esse e-mail e essa senha você entra no painel logo após o cadastro. A empresa aparece no Guia depois da aprovação da equipe.</div>
         <p class="legal">Ao enviar, você concorda com os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e confirma que leu a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>. Os dados da empresa aprovada ficam públicos, menos o e-mail e a senha.</p>
         <button id="btn-cadastro" class="bm2 bcf" style="width:100%;padding:12px;font-size:14px" onclick="enviarCadastro()">
           Enviar cadastro grátis ✓
@@ -554,9 +555,10 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
     <div class="form-success" id="fs-cadastro">
       <div class="fs-icon">🎉</div>
       <div class="fs-title">Cadastro enviado!</div>
-      <div class="fs-msg">Recebemos os dados da sua empresa com sucesso.<br>Nossa equipe vai analisar o cadastro e liberar o acesso ao painel após a aprovação.</div>
-      <div class="fs-detalhe">📱 Fique atento ao seu WhatsApp e ao seu e-mail.</div>
-      <button class="bm2 bcf" style="width:100%;margin-top:20px" onclick="cM('cadastro')">Fechar</button>
+      <div class="fs-msg">Recebemos os dados da sua empresa com sucesso.<br>Seu painel já está liberado. A empresa aparece no Guia depois que a equipe aprovar o cadastro.</div>
+      <div class="fs-detalhe" id="conf-cadastro">Enquanto isso, complete seu perfil e conheça o painel.</div>
+      <button class="bm2 bcf" style="width:100%;margin-top:20px" onclick="window.location.href='painel.html'">Entrar no painel</button>
+      <button class="bm2 bcn" style="width:100%;margin-top:8px" onclick="cM('cadastro')">Fechar</button>
     </div>
   </div>
 </div>
@@ -567,10 +569,10 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
     <div class="mhd"><div class="mtt">⭐ Apareça mais em Codó</div><button class="mcl" onclick="cM('planos')">×</button></div>
     <div class="form-body" id="fb-planos">
       <div class="mbod">
-        <p style="font-size:12px;color:var(--mu);margin-bottom:16px;line-height:1.6">Escolha o plano ideal e apareça primeiro para quem busca em Codó.</p>
-        <div class="plano" id="pl-basico" onclick="selPlano('Básico (Grátis)','Básico – Gratuito','pl-basico')"><div class="pln">Básico</div><div class="pld">Listagem com nome, contato, endereço e horário.</div><div class="plp">Grátis</div></div>
-        <div class="plano sel" id="pl-dest" onclick="selPlano('Destaque R$49/mês','Destaque – R$ 49/mês','pl-dest')"><div class="plb">Mais popular</div><div class="pln">Destaque</div><div class="pld">Aparece no topo + selo dourado + banner rotativo + publicar vagas e ofertas.</div><div class="plp">R$ 49<span>/mês</span></div></div>
-        <div class="plano" id="pl-prem" onclick="selPlano('Premium R$129/mês','Premium – R$ 129/mês','pl-prem')"><div class="pln">Premium</div><div class="pld">Tudo do Destaque + banner no rodapé + divulgação nas redes do Guia.</div><div class="plp">R$ 129<span>/mês</span></div></div>
+        <p style="font-size:12px;color:var(--mu);margin-bottom:16px;line-height:1.6">Escolha o plano do seu interesse. Nada é cobrado agora: a equipe combina os detalhes com você antes de qualquer contratação.</p>
+        <div class="plano" id="pl-basico" onclick="selPlano('Básico (Grátis)','Básico – Gratuito','pl-basico')"><div class="pln">Básico</div><div class="pld">Perfil com contato, endereço e horário, avaliações dos clientes e painel para publicar vagas e ofertas.</div><div class="plp">Grátis</div></div>
+        <div class="plano sel" id="pl-dest" onclick="selPlano('Destaque R$49/mês','Destaque – R$ 49/mês','pl-dest')"><div class="plb">Recomendado</div><div class="pln">Destaque</div><div class="pld">Tudo do Básico + perfil na seção Destaques, posição antes das empresas do Básico na lista e selo de destaque.</div><div class="plp">R$ 49<span>/mês</span></div></div>
+        <div class="plano" id="pl-prem" onclick="selPlano('Premium R$129/mês','Premium – R$ 129/mês','pl-prem')"><div class="pln">Premium</div><div class="pld">Tudo do Destaque + divulgação extra (banner e redes sociais) combinada com a equipe antes da contratação.</div><div class="plp">R$ 129<span>/mês</span></div></div>
         <div style="border-top:1px solid var(--bo);margin-top:16px;padding-top:16px">
           <div style="font-size:12px;color:var(--mu);margin-bottom:12px">Plano selecionado:</div>
           <input type="text" id="plano-disp" value="Destaque – R$ 49/mês" readonly style="width:100%;padding:10px 12px;border:1px solid var(--bo);border-radius:8px;background:var(--cr);color:var(--g);font-weight:600;font-family:'DM Sans',sans-serif;font-size:13px">
@@ -903,7 +905,8 @@ function enviarCadastro() {
   };
 
   window.guiaFirebase.registrarEmpresa(dados, senha)
-    .then(function() {
+    .then(function(resultado) {
+      avisarConfirmacao('conf-cadastro', resultado, dados.email);
       showSucesso('cadastro');
     })
     .catch(function(err) {
@@ -917,6 +920,12 @@ function enviarCadastro() {
 }
 
 // ===== ENVIO: USUÁRIO =====
+// Só promete o link quando o Firebase confirmou o envio; sem isso, o painel oferece outro.
+function avisarConfirmacao(id, resultado, email) {
+  if (!resultado || !resultado.confirmacaoEnviada) return;
+  document.getElementById(id).textContent = '📧 Enviamos um link para ' + email + '. Abra a mensagem para confirmar seu e-mail. Se não encontrar, veja o spam.';
+}
+
 function enviarUsuario() {
   var ok = true;
   document.getElementById('err-usuario').classList.remove('on');
@@ -960,6 +969,7 @@ function enviarUsuario() {
       localStorage.setItem('guia_usuario_whatsapp', usuario.whatsapp || wpp.replace(/\D/g,''));
       var fb = document.getElementById('lp-c');
       fb.classList.add('hide');
+      avisarConfirmacao('conf-usuario', usuario, email);
       document.getElementById('fs-usuario').classList.add('on');
       atualizarEstadoUsuario();
     })
@@ -1175,6 +1185,7 @@ function jsStr(v){
 function atualizarEstadoUsuario(){
   var nome = localStorage.getItem('guia_usuario_nome') || '';
   var rotulo = nome ? nome.split(' ')[0] : 'Entrar';
+  document.getElementById('btn-conta').textContent = nome ? '👤 ' + rotulo : 'Entre ou cadastre-se';
   var tabs = document.querySelectorAll('.tab');
   var tab = tabs[tabs.length - 1];
   if (!tab) return;
@@ -1321,6 +1332,9 @@ function sincronizarUsuarioLogado(){
     atualizarEstadoUsuario();
     return;
   }
+
+  // Mostra logo o nome guardado; a sessão confirma ou limpa em seguida.
+  atualizarEstadoUsuario();
 
   // Aguarda a restauração da sessão antes de atualizar os dados locais.
   window.guiaFirebase.observarUsuarioLogado(function(usuario, authUser, error){

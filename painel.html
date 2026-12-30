@@ -227,13 +227,14 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
     </a>
     
     <div class="plano-box">
-      <span class="badge">PLANO DESTAQUE</span>
-      <span class="valor">R$ 49/mês</span>
+      <span class="badge">PLANO BÁSICO</span>
+      <span class="valor">Listagem grátis</span>
     </div>
   </aside>
 
   <!-- Main Content -->
   <main class="main-content">
+    <div id="confirmar-email" style="display:none"></div>
     <div id="painel-alert" class="painel-alert" role="status"></div>
     <!-- Dashboard Page -->
     <div id="page-dashboard" class="page">
@@ -257,16 +258,16 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
       <div class="metrics">
         <div class="metric-card">
           <div class="metric-label">Visualizações</div>
-          <div class="metric-value" id="metric-views">0</div>
-          <div class="metric-change">MVP</div>
-          <div class="metric-subtitle">A medição real entra na próxima etapa</div>
+          <div class="metric-value" id="metric-views">–</div>
+          <div class="metric-change">Em breve</div>
+          <div class="metric-subtitle">O Guia ainda não conta visualizações</div>
         </div>
 
         <div class="metric-card">
           <div class="metric-label">Cliques WhatsApp</div>
-          <div class="metric-value" id="metric-whatsapp">0</div>
-          <div class="metric-change">MVP</div>
-          <div class="metric-subtitle">Cliques serão contados na versão pública</div>
+          <div class="metric-value" id="metric-whatsapp">–</div>
+          <div class="metric-change">Em breve</div>
+          <div class="metric-subtitle">O Guia ainda não conta cliques</div>
         </div>
 
         <div class="metric-card">
@@ -306,12 +307,12 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
             <div class="plano-badge-big" id="plano-nome">PLANO BÁSICO</div>
             <div class="plano-desc" id="plano-desc">Seu perfil está cadastrado no Guia Codoense.</div>
           </div>
-          <button class="btn btn-secondary" style="flex-shrink:0" onclick="showPage('plano')">Upgrade ⭐</button>
+          <button class="btn btn-secondary" style="flex-shrink:0" onclick="showPage('plano')">Ver planos ⭐</button>
         </div>
         <div class="progress-bar">
           <div class="progress-fill" id="plano-progress" style="width:40%"></div>
         </div>
-        <div class="progress-label" id="plano-label">Cadastro ativo para uso comercial do MVP</div>
+        <div class="progress-label" id="plano-label">Básico (Grátis)</div>
       </div>
 
       <!-- Ações Rápidas -->
@@ -439,19 +440,22 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
     <div id="page-plano" class="page" style="display:none">
       <div class="welcome">
         <h2>💎 Plano Atual</h2>
-        <p>Gerencie sua assinatura</p>
+        <p>Veja seu plano e fale com a equipe para mudar</p>
       </div>
       <div class="empty-state">
         <div class="icon">💎</div>
         <p id="assinatura-status" role="status">Carregando seu plano...</p>
         <div class="form-group">
-          <label for="assinatura-plano">Escolha seu plano mensal</label>
+          <label for="assinatura-plano">Plano do seu interesse</label>
           <select id="assinatura-plano">
             <option value="destaque">Destaque — R$ 49/mês</option>
             <option value="premium">Premium — R$ 129/mês</option>
           </select>
         </div>
-        <p>A cobrança é recorrente. O plano será liberado após a confirmação do pagamento. Para cancelar a renovação, gerencie a assinatura na sua conta Mercado Pago.</p>
+        <p><strong>Destaque:</strong> perfil na seção Destaques, posição antes das empresas do Básico na lista e selo de destaque.</p>
+        <p><strong>Premium:</strong> tudo do Destaque + divulgação extra (banner e redes sociais) combinada com a equipe antes da contratação.</p>
+        <p id="plano-sem-cobranca">Falar com a equipe registra o seu interesse e não gera cobrança.</p>
+        <p id="plano-cobranca" style="display:none">A cobrança é recorrente. O plano será liberado após a confirmação do pagamento. Para cancelar a renovação, gerencie a assinatura na sua conta Mercado Pago.</p>
         <button id="btn-assinar" class="btn btn-secondary" onclick="assinarPlano()" disabled>Assinaturas online em breve</button>
         <button class="btn btn-secondary" onclick="mostrarInteressePlano()">Falar com a equipe</button>
       </div>
@@ -593,21 +597,16 @@ function verificarAutenticacao() {
       return;
     }
 
-    if (!empresa.aprovado) {
-      window.guiaFirebase.signOutEmpresa().then(function() {
-        window.location.href = 'login.html?status=analise';
-      }).catch(function() {
-        window.location.href = 'login.html?status=analise';
-      });
-      return;
-    }
-
     empresaLogada = empresa;
+    window.guiaFirebase.mostrarConfirmacaoEmail(document.getElementById('confirmar-email'));
     carregarDadosEmpresa();
     if (pararObservacaoPlano) pararObservacaoPlano();
     pararObservacaoPlano = window.guiaFirebase.observarPlanoEmpresa(empresa.id, function(atualizada) {
-      empresaLogada = atualizada;
-      atualizarPlano();
+      const mudouAprovacao = !!atualizada.aprovado !== !!empresaLogada.aprovado;
+      // O e-mail não vem no cadastro público; sem isto ele se perderia aqui.
+      empresaLogada = Object.assign({}, atualizada, { email: empresa.email });
+      if (mudouAprovacao) carregarDadosEmpresa();
+      else atualizarPlano();
     }, function() { mostrarPainelAlert('Não foi possível atualizar o plano. Recarregue a página.', 'erro'); });
     if (window.location.hash === '#plano' || new URLSearchParams(window.location.search).has('checkout')) showPage('plano');
   });
@@ -639,7 +638,8 @@ function carregarDadosEmpresa() {
   renderOfertas();
   renderCandidatos();
   renderAvaliacoes();
-  carregarDadosOperacionais();
+  // Em análise ou suspensa: não há vagas públicas e os dados de candidatos ficam fechados.
+  if (empresaLogada.aprovado) carregarDadosOperacionais();
 
   const perfilTitulo = document.querySelector('#page-perfil .welcome p');
   if (perfilTitulo && empresaLogada.email) {
@@ -703,15 +703,19 @@ function atualizarStatusPublicacao() {
   document.getElementById('status-publicacao').textContent = empresaLogada.aprovado ? 'Perfil aprovado' : 'Perfil em análise';
   document.getElementById('status-publicacao-texto').textContent = empresaLogada.aprovado
     ? 'Sua empresa já pode aparecer na listagem pública do Guia Codoense.'
-    : 'Seu cadastro ainda precisa de aprovação para aparecer ao público.';
+    : 'Sua empresa ainda não aparece no Guia. Depois da aprovação da equipe, o perfil fica público e você pode publicar vagas e ofertas.';
 
-  document.getElementById('status-proximo-passo').textContent = pendentes === 0
+  document.getElementById('status-proximo-passo').textContent = pendentes === 0 && !empresaLogada.aprovado
+    ? 'O básico está preenchido. Inclua horário, Instagram e palavras de busca enquanto a equipe analisa.'
+    : pendentes === 0
     ? 'Tudo básico está preenchido. Use ofertas e vagas para movimentar sua presença comercial.'
     : 'Complete ' + pendentes + ' informação(ões) do perfil para deixar sua página mais confiável.';
 }
 
 function atualizarPlano() {
-  const plano = empresaLogada.plano || (empresaLogada.premium ? 'Destaque R$49/mês' : 'Básico (Grátis)');
+  // Destaque liberado pela equipe pode manter o texto do plano Básico no cadastro.
+  const planoSalvo = empresaLogada.plano || 'Básico (Grátis)';
+  const plano = empresaLogada.premium && planoSalvo.indexOf('Básico') === 0 ? 'Destaque' : planoSalvo;
   const assinatura = empresaLogada.assinatura;
   const premium = !!empresaLogada.premium && (!assinatura || assinatura.validoAte > Date.now());
   const nomePlano = premium && plano.toLowerCase().indexOf('premium') > -1 ? 'PREMIUM' : 'DESTAQUE';
@@ -719,12 +723,16 @@ function atualizarPlano() {
   document.querySelector('.plano-box .badge').textContent = premium ? 'PLANO ' + nomePlano : 'PLANO BÁSICO';
   document.querySelector('.plano-box .valor').textContent = premium ? 'Perfil em destaque' : 'Listagem grátis';
   document.getElementById('plano-nome').textContent = premium ? 'PLANO ' + nomePlano + ' ATIVO' : 'PLANO BÁSICO ATIVO';
-  document.getElementById('plano-desc').textContent = premium
-    ? 'Seu perfil está marcado como destaque no Guia Codoense.'
-    : 'Seu perfil está cadastrado. O destaque comercial pode ser ativado pela equipe.';
+  document.getElementById('plano-desc').textContent = !empresaLogada.aprovado
+    ? 'Seu perfil aparece na lista do Guia depois da aprovação da equipe.'
+    : premium
+    ? 'Seu perfil aparece na seção Destaques e antes das empresas do Básico.'
+    : 'Seu perfil aparece na lista do Guia. O destaque é ativado pela equipe depois da contratação.';
   document.getElementById('plano-progress').style.width = premium ? '75%' : '40%';
   document.getElementById('plano-label').textContent = premium ? plano : 'Básico (Grátis)';
   const habilitado = !!(window.GUIA_ASSINATURAS || {}).enabled;
+  document.getElementById('plano-cobranca').style.display = habilitado ? '' : 'none';
+  document.getElementById('plano-sem-cobranca').style.display = habilitado ? 'none' : '';
   document.getElementById('btn-assinar').disabled = !habilitado || !!assinatura;
   document.getElementById('btn-assinar').textContent = !habilitado ? 'Assinaturas online em breve' : assinatura ? 'Assinatura já cadastrada' : 'Continuar para pagamento';
   document.getElementById('assinatura-status').textContent = assinatura
@@ -973,8 +981,15 @@ function abrirNovaVaga() {
   vagaEditandoId = null;
   limparModalVaga();
   document.getElementById('modal-vaga-title').textContent = '💼 Publicar Nova Vaga';
-  document.getElementById('btn-salvar-vaga').textContent = 'Publicar vaga';
+  prepararBotaoPublicar('btn-salvar-vaga', 'Publicar vaga');
   openModal('modal-vaga');
+}
+
+// Empresa em análise pode conhecer o formulário, mas só publica depois da aprovação.
+function prepararBotaoPublicar(id, rotulo) {
+  const btn = document.getElementById(id);
+  btn.disabled = !empresaLogada || !empresaLogada.aprovado;
+  btn.textContent = btn.disabled ? 'Disponível após a aprovação' : rotulo;
 }
 
 function editarVaga(id) {
@@ -988,7 +1003,7 @@ function editarVaga(id) {
   setValor('vaga-turno', vaga.turno || 'Comercial');
   setValor('vaga-descricao', vaga.descricao);
   document.getElementById('modal-vaga-title').textContent = '💼 Editar Vaga';
-  document.getElementById('btn-salvar-vaga').textContent = 'Salvar vaga';
+  prepararBotaoPublicar('btn-salvar-vaga', 'Salvar vaga');
   openModal('modal-vaga');
 }
 
@@ -996,7 +1011,7 @@ function abrirNovaOferta() {
   ofertaEditandoId = null;
   limparModalOferta();
   document.getElementById('modal-oferta-title').textContent = '🔥 Criar Nova Oferta';
-  document.getElementById('btn-salvar-oferta').textContent = 'Criar oferta';
+  prepararBotaoPublicar('btn-salvar-oferta', 'Criar oferta');
   openModal('modal-oferta');
 }
 
@@ -1012,7 +1027,7 @@ function editarOferta(id) {
   setValor('oferta-descricao', oferta.descricao);
   setValor('oferta-validade', oferta.validade);
   document.getElementById('modal-oferta-title').textContent = '🔥 Editar Oferta';
-  document.getElementById('btn-salvar-oferta').textContent = 'Salvar oferta';
+  prepararBotaoPublicar('btn-salvar-oferta', 'Salvar oferta');
   openModal('modal-oferta');
 }
 
@@ -1202,6 +1217,11 @@ function mostrarInteressePlano() {
 }
 
 function compartilharPerfil() {
+  if (!empresaLogada || !empresaLogada.aprovado) {
+    mostrarPainelAlert('Você poderá compartilhar quando a empresa for aprovada e aparecer no Guia.', 'erro');
+    return;
+  }
+
   const texto = 'Conheça ' + (empresaLogada.nome || 'minha empresa') + ' no Guia Codoense.';
 
   if (navigator.share) {

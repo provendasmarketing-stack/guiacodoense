@@ -31,6 +31,8 @@
   var app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(config);
   var auth = app.auth();
   var db = app.firestore();
+  // Mensagens automaticas do Firebase (confirmacao e senha) em portugues.
+  auth.languageCode = "pt-BR";
   collections.empresasContatos = collections.empresasContatos || "empresas_contatos";
   collections.vagas = collections.vagas || "vagas";
   collections.ofertas = collections.ofertas || "ofertas";
@@ -48,6 +50,66 @@
     var data = doc.data() || {};
     data.id = doc.id;
     return data;
+  }
+
+  // Copia temporaria das listas publicas no navegador, para poupar a cota gratuita de leituras.
+  // So guarda dados que qualquer visitante ja pode ler.
+  var MEMORIA = "guia_lista_";
+  var MINUTO = 60 * 1000;
+  var LIMITE_RESERVA = 24 * 60 * MINUTO;
+
+  function lerMemoria(nome, validade) {
+    try {
+      var item = JSON.parse(localStorage.getItem(MEMORIA + nome) || "null");
+      var idade = item ? Date.now() - item.em : -1;
+      return idade >= 0 && idade < validade ? item : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function gravarMemoria(nome, dados, em) {
+    try {
+      localStorage.setItem(MEMORIA + nome, JSON.stringify({ em: em || Date.now(), dados: dados }));
+    } catch (error) {
+      // Sem espaco no navegador, a lista so deixa de ser reaproveitada.
+    }
+  }
+
+  function limparMemoria() {
+    try {
+      ["empresas", "vagas", "ofertas"].forEach(function(nome) {
+        localStorage.removeItem(MEMORIA + nome);
+      });
+    } catch (error) {}
+  }
+
+  function comMemoria(nome, minutos, buscar) {
+    var guardado = lerMemoria(nome, minutos * MINUTO);
+    if (guardado) return Promise.resolve(guardado.dados);
+    var busca = buscar().then(function(dados) {
+      gravarMemoria(nome, dados);
+      return dados;
+    });
+    // Com copia de reserva, nao espera para sempre por um banco que nao responde.
+    if (lerMemoria(nome, LIMITE_RESERVA)) {
+      busca = Promise.race([busca, new Promise(function(resolve, reject) {
+        setTimeout(function() { reject(new Error("Tempo esgotado.")); }, 8000);
+      })]);
+    }
+    return busca.catch(function(error) {
+      // Se o banco falhar ou a cota do dia acabar, mostra a ultima copia de ate 24 horas.
+      var reserva = lerMemoria(nome, LIMITE_RESERVA);
+      if (!reserva) throw error;
+      console.error("Lista de " + nome + " veio da copia guardada:", error);
+      return reserva.dados;
+    });
+  }
+
+  // Limpa as copias depois de uma alteracao feita neste navegador.
+  function depoisDeAlterar(resultado) {
+    limparMemoria();
+    return resultado;
   }
 
   function ensureConfigured() {
@@ -302,7 +364,10 @@
 
   bridge.carregarEmpresasAprovadas = function() {
     ensureConfigured();
+    return comMemoria("empresas", 10, buscarEmpresasAprovadas);
+  };
 
+  function buscarEmpresasAprovadas() {
     return db.collection(collections.empresas)
       .where("aprovado", "==", true)
       .get()
@@ -319,10 +384,79 @@
         });
         return lista;
       });
-  };
+  }
 
   bridge.isAdminEmail = function(email) {
     return isAdminEmail(email);
+  };
+
+  // A conta ja esta salva neste ponto: falha ou demora no envio nunca desfaz o cadastro.
+  function enviarConfirmacao(user) {
+    var envio = Promise.resolve().then(function() {
+      return user.sendEmailVerification();
+    }).then(function() { return true; }).catch(function(error) {
+      console.error("Cadastro salvo, mas a confirmacao de e-mail nao foi enviada:", error);
+      return false;
+    });
+    var limite = new Promise(function(resolve) {
+      setTimeout(function() { resolve(false); }, 8000);
+    });
+    return Promise.race([envio, limite]);
+  }
+
+  // Aviso das contas ainda sem e-mail confirmado. So orienta: nada fica bloqueado.
+  bridge.mostrarConfirmacaoEmail = function(caixa) {
+    var user = auth.currentUser;
+    caixa.textContent = "";
+    caixa.style.display = "none";
+    if (!user || user.emailVerified) return;
+
+    function criar(tag, texto, estilo) {
+      var el = document.createElement(tag);
+      el.textContent = texto;
+      el.style.cssText = estilo;
+      return el;
+    }
+
+    var botao = "border-radius:9px;padding:10px 14px;margin:10px 8px 0 0;font:600 13px 'DM Sans',sans-serif;cursor:pointer;border:1px solid #1a6b3c;";
+    var titulo = criar("strong", "Confirme seu e-mail", "display:block;margin-bottom:4px");
+    var texto = criar("div", "A confirmação de " + user.email + " é feita por um link enviado por e-mail. Se ele não chegou, veja o spam ou peça um novo. Enquanto isso, você pode usar sua conta normalmente.", "overflow-wrap:anywhere");
+    var jaConfirmei = criar("button", "Já confirmei", botao + "background:#1a6b3c;color:#fff");
+    var reenviar = criar("button", "Enviar novo link", botao + "background:#fff;color:#1a6b3c");
+    var resposta = criar("div", "", "margin-top:8px;font-weight:600");
+    jaConfirmei.type = "button";
+    reenviar.type = "button";
+    resposta.setAttribute("role", "status");
+
+    jaConfirmei.onclick = function() {
+      jaConfirmei.disabled = true;
+      user.reload().then(function() {
+        if (auth.currentUser && auth.currentUser.emailVerified) {
+          caixa.textContent = "E-mail confirmado. Obrigado!";
+          return;
+        }
+        resposta.textContent = "Ainda não recebemos a confirmação. Abra o link do e-mail e tente de novo.";
+      }).catch(function() {
+        resposta.textContent = "Não foi possível verificar agora. Tente novamente em instantes.";
+      }).then(function() { jaConfirmei.disabled = false; });
+    };
+
+    reenviar.onclick = function() {
+      reenviar.disabled = true;
+      user.sendEmailVerification().then(function() {
+        resposta.textContent = "Novo link enviado. Confira também o spam.";
+        // Espera antes de permitir outro envio, para poupar a cota diaria.
+        setTimeout(function() { reenviar.disabled = false; }, 60000);
+      }).catch(function(error) {
+        reenviar.disabled = false;
+        resposta.textContent = error && error.code === "auth/too-many-requests"
+          ? "Muitos pedidos seguidos. Aguarde alguns minutos."
+          : "Não foi possível enviar agora. Tente novamente em instantes.";
+      });
+    };
+
+    [titulo, texto, jaConfirmei, reenviar, resposta].forEach(function(el) { caixa.appendChild(el); });
+    caixa.style.cssText = "display:block;background:#fff8e8;border:1px solid #e8a838;border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:14px;line-height:1.5;color:#1a2e22";
   };
 
   bridge.registrarEmpresa = function(dados, senha) {
@@ -374,9 +508,11 @@
             return guardarInteresse(cred.user.uid);
           })
           .then(function() {
-            return auth.signOut().then(function() {
-              return { id: cred.user.uid };
-            });
+            return enviarConfirmacao(cred.user);
+          })
+          .then(function(enviada) {
+            // Continua conectada: o painel abre na hora e a aprovacao so libera a exibicao publica.
+            return { id: cred.user.uid, confirmacaoEnviada: enviada };
           })
           .catch(function(error) {
             return limparCadastroAuthCriado(cred.user, error);
@@ -403,7 +539,10 @@
 
         return db.collection(collections.usuarios).doc(cred.user.uid).set(payload)
           .then(function() {
-            return Object.assign({}, payload, { id: cred.user.uid });
+            return enviarConfirmacao(cred.user);
+          })
+          .then(function(enviada) {
+            return Object.assign({}, payload, { id: cred.user.uid, confirmacaoEnviada: enviada });
           })
           .catch(function(error) {
             return limparCadastroAuthCriado(cred.user, error);
@@ -528,10 +667,17 @@
         throw new Error("Empresa invalida.");
       }
 
-      return db.collection(collections.empresas).doc(empresaId).get().then(function(doc) {
+      var docId = empresaId + "_" + user.uid;
+      var notaRef = db.collection(collections.notasEmpresas).doc(docId);
+
+      return Promise.all([
+        db.collection(collections.empresas).doc(empresaId).get(),
+        notaRef.get()
+      ]).then(function(resultados) {
+        var doc = resultados[0];
+        var anterior = resultados[1].exists ? Number(resultados[1].data().nota) : 0;
         if (!doc.exists) throw new Error("Empresa nao encontrada.");
         var empresa = doc.data() || {};
-        var docId = empresaId + "_" + user.uid;
         var batch = db.batch();
 
         batch.set(db.collection(collections.avaliacoes).doc(docId), {
@@ -548,12 +694,14 @@
           atualizadoEm: nowServer()
         });
         // Copia publica: apenas a nota, sem dados de quem avaliou.
-        batch.set(db.collection(collections.notasEmpresas).doc(docId), {
+        batch.set(notaRef, {
           empresaId: empresaId,
           nota: nota,
           atualizadoEm: nowServer()
         });
-        return batch.commit();
+        return batch.commit().then(function() {
+          ajustarNotaGuardada(empresaId, nota, anterior);
+        });
       });
     });
   };
@@ -561,7 +709,24 @@
   // Retorna { empresaId: { soma, total } } para calcular a media na home.
   bridge.carregarNotasPublicas = function() {
     ensureConfigured();
+    return comMemoria("notas", 60, buscarNotasPublicas);
+  };
 
+  // Ajusta a copia guardada com a nota recem-enviada, sem reler todas.
+  function ajustarNotaGuardada(empresaId, nota, anterior) {
+    var guardado = lerMemoria("notas", 60 * MINUTO);
+    if (!guardado) return;
+    var resumo = guardado.dados[empresaId] || (guardado.dados[empresaId] = { soma: 0, total: 0 });
+    if (anterior && resumo.total) {
+      resumo.soma += nota - anterior;
+    } else {
+      resumo.soma += nota;
+      resumo.total += 1;
+    }
+    gravarMemoria("notas", guardado.dados, guardado.em);
+  }
+
+  function buscarNotasPublicas() {
     return db.collection(collections.notasEmpresas).get().then(function(snapshot) {
       var notas = {};
       snapshot.docs.forEach(function(doc) {
@@ -574,7 +739,7 @@
       });
       return notas;
     });
-  };
+  }
 
   bridge.listarAvaliacoesEmpresa = function() {
     ensureConfigured();
@@ -620,7 +785,7 @@
         }
       );
 
-      return db.collection(collections.vagas).add(payload).then(function(docRef) {
+      return db.collection(collections.vagas).add(payload).then(depoisDeAlterar).then(function(docRef) {
         return docRef.get().then(normalizeSnapshot);
       });
     });
@@ -642,7 +807,7 @@
       delete payload.empresaCategoria;
       delete payload.empresaAprovada;
 
-      return docRef.set(payload, { merge: true }).then(function() {
+      return docRef.set(payload, { merge: true }).then(depoisDeAlterar).then(function() {
         return docRef.get().then(normalizeSnapshot);
       });
     });
@@ -655,7 +820,7 @@
       return docRef.set({
         ativa: false,
         atualizadoEm: nowServer()
-      }, { merge: true });
+      }, { merge: true }).then(depoisDeAlterar);
     });
   };
 
@@ -688,7 +853,7 @@
         }
       );
 
-      return db.collection(collections.ofertas).add(payload).then(function(docRef) {
+      return db.collection(collections.ofertas).add(payload).then(depoisDeAlterar).then(function(docRef) {
         return docRef.get().then(normalizeSnapshot);
       });
     });
@@ -710,7 +875,7 @@
       delete payload.empresaCategoria;
       delete payload.empresaAprovada;
 
-      return docRef.set(payload, { merge: true }).then(function() {
+      return docRef.set(payload, { merge: true }).then(depoisDeAlterar).then(function() {
         return docRef.get().then(normalizeSnapshot);
       });
     });
@@ -723,34 +888,38 @@
       return docRef.set({
         ativa: false,
         atualizadoEm: nowServer()
-      }, { merge: true });
+      }, { merge: true }).then(depoisDeAlterar);
     });
   };
 
   bridge.carregarVagasPublicas = function() {
     ensureConfigured();
 
-    return db.collection(collections.vagas)
-      .where("ativa", "==", true)
-      .where("aprovado", "==", true)
-      .where("empresaAprovada", "==", true)
-      .get()
-      .then(function(snapshot) {
-        return ordenarRecentes(snapshot.docs.map(normalizeSnapshot));
-      });
+    return comMemoria("vagas", 10, function() {
+      return db.collection(collections.vagas)
+        .where("ativa", "==", true)
+        .where("aprovado", "==", true)
+        .where("empresaAprovada", "==", true)
+        .get()
+        .then(function(snapshot) {
+          return ordenarRecentes(snapshot.docs.map(normalizeSnapshot));
+        });
+    });
   };
 
   bridge.carregarOfertasPublicas = function() {
     ensureConfigured();
 
-    return db.collection(collections.ofertas)
-      .where("ativa", "==", true)
-      .where("aprovado", "==", true)
-      .where("empresaAprovada", "==", true)
-      .get()
-      .then(function(snapshot) {
-        return ordenarRecentes(snapshot.docs.map(normalizeSnapshot));
-      });
+    return comMemoria("ofertas", 10, function() {
+      return db.collection(collections.ofertas)
+        .where("ativa", "==", true)
+        .where("aprovado", "==", true)
+        .where("empresaAprovada", "==", true)
+        .get()
+        .then(function(snapshot) {
+          return ordenarRecentes(snapshot.docs.map(normalizeSnapshot));
+        });
+    });
   };
 
   bridge.signInEmpresa = function(email, senha, lembrar) {
@@ -770,14 +939,6 @@
             return auth.signOut().then(function() {
               var error = new Error("Empresa nao encontrada.");
               error.code = "empresa/not-found";
-              throw error;
-            });
-          }
-
-          if (!empresa.aprovado) {
-            return auth.signOut().then(function() {
-              var error = new Error("Empresa ainda nao aprovada.");
-              error.code = "empresa/not-approved";
               throw error;
             });
           }
@@ -826,6 +987,7 @@
         return docRef.set(payload, { merge: true });
       })
       .then(function() {
+        limparMemoria();
         return buscarEmpresaPorUid(auth.currentUser.uid, auth.currentUser.email);
       });
   };
@@ -1114,7 +1276,7 @@
 
     var empresaRef = db.collection(collections.empresas).doc(empresaId);
     if (typeof payload.aprovado !== "boolean") {
-      return empresaRef.set(payload, { merge: true });
+      return empresaRef.set(payload, { merge: true }).then(depoisDeAlterar);
     }
 
     // Vagas e ofertas guardam uma copia da aprovacao: precisam mudar junto com a empresa.
@@ -1139,7 +1301,7 @@
           if (inicio + 400 < refs.length) return gravar(inicio + 400);
         });
       }
-      return gravar(0);
+      return gravar(0).then(depoisDeAlterar);
     });
   };
 

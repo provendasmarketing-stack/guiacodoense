@@ -446,9 +446,7 @@ window.addEventListener('DOMContentLoaded', function() {
   }
 
   const params = new URLSearchParams(window.location.search);
-  if (params.get('status') === 'analise') {
-    mostrarAlert('Sua empresa ainda está em análise. O painel será liberado após aprovação.', 'erro');
-  } else if (params.get('status') === 'sessao') {
+  if (params.get('status') === 'sessao') {
     mostrarAlert('Sua sessão expirou. Entre novamente para acessar o painel.', 'erro');
   } else if (params.get('status') === 'entrar') {
     mostrarAlert('Entre com a conta da sua empresa para acessar o painel.', 'erro');
@@ -457,15 +455,7 @@ window.addEventListener('DOMContentLoaded', function() {
   }
 
   window.guiaFirebase.observarEmpresaLogada(function(empresa) {
-    if (empresa && empresa.aprovado) {
-      window.location.href = 'painel.html';
-    } else if (empresa && !empresa.aprovado) {
-      window.guiaFirebase.signOutEmpresa().then(function() {
-        mostrarAlert('Sua empresa ainda está em análise. O painel será liberado após aprovação.', 'erro');
-      }).catch(function() {
-        mostrarAlert('Sua empresa ainda está em análise. O painel será liberado após aprovação.', 'erro');
-      });
-    }
+    if (empresa) window.location.href = 'painel.html';
   });
 });
 
@@ -519,8 +509,6 @@ async function fazerLogin(event) {
       mostrarAlert('Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.', 'erro');
     } else if (error && error.code === 'auth/network-request-failed') {
       mostrarAlert('Sem conexão. Confira sua internet e tente novamente.', 'erro');
-    } else if (error && error.code === 'empresa/not-approved') {
-      mostrarAlert('Sua empresa ainda está em análise. O acesso ao painel será liberado após aprovação.', 'erro');
     } else if (error && error.code === 'empresa/not-found') {
       mostrarAlert(MSG_SEM_EMPRESA, 'erro');
     } else {

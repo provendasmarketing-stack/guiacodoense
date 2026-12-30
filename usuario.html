@@ -49,6 +49,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
 </header>
 
 <main class="wrap">
+  <div id="confirmar-email" style="display:none"></div>
   <div id="msg" class="alert err"></div>
   <section class="welcome">
     <h1 id="titulo">Carregando sua conta...</h1>
@@ -219,6 +220,7 @@ window.addEventListener('DOMContentLoaded', function() {
     }
 
     preencherUsuario(usuario, authUser);
+    window.guiaFirebase.mostrarConfirmacaoEmail(document.getElementById('confirmar-email'));
   });
 });
 </script>

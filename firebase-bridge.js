@@ -31,6 +31,7 @@
   var app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(config);
   var auth = app.auth();
   var db = app.firestore();
+  collections.empresasContatos = collections.empresasContatos || "empresas_contatos";
   collections.vagas = collections.vagas || "vagas";
   collections.ofertas = collections.ofertas || "ofertas";
   collections.avaliacoes = collections.avaliacoes || "avaliacoes";
@@ -108,23 +109,26 @@
     return data;
   }
 
+  // Cadastros antigos tem ID diferente da conta e sao achados pelo e-mail do contato privado.
+  // A busca em "empresas" so serve aos que ainda nao passaram pela limpeza de e-mails.
+  function buscarEmpresaAntigaRef(email) {
+    if (!email) return Promise.resolve(null);
+    return db.collection(collections.empresasContatos).where("email", "==", email).limit(1).get()
+      .then(function(contatos) {
+        if (!contatos.empty) return db.collection(collections.empresas).doc(contatos.docs[0].id);
+        return db.collection(collections.empresas).where("email", "==", email).limit(1).get()
+          .then(function(snapshot) {
+            return snapshot.empty ? null : snapshot.docs[0].ref;
+          });
+      });
+  }
+
   function buscarEmpresaPorUid(uid, emailFallback) {
-    return db.collection(collections.empresas).doc(uid).get().then(function(doc) {
-      if (doc.exists) {
-        return mapEmpresa(doc, emailFallback);
-      }
-
-      return db.collection(collections.empresas)
-        .where("email", "==", emailFallback || "")
-        .limit(1)
-        .get()
-        .then(function(snapshot) {
-          if (snapshot.empty) {
-            return null;
-          }
-
-          return mapEmpresa(snapshot.docs[0], emailFallback);
-        });
+    return buscarEmpresaDocRefPorUid(uid, emailFallback).then(function(ref) {
+      if (!ref) return null;
+      return ref.get().then(function(doc) {
+        return doc.exists ? mapEmpresa(doc, emailFallback) : null;
+      });
     });
   }
 
@@ -136,17 +140,7 @@
         return docRef;
       }
 
-      return db.collection(collections.empresas)
-        .where("email", "==", emailFallback || "")
-        .limit(1)
-        .get()
-        .then(function(snapshot) {
-          if (snapshot.empty) {
-            return null;
-          }
-
-          return snapshot.docs[0].ref;
-        });
+      return buscarEmpresaAntigaRef(emailFallback);
     });
   }
 
@@ -229,7 +223,6 @@
       empresaId: empresa.id || auth.currentUser.uid,
       empresaAuthUid: auth.currentUser.uid,
       empresaNome: empresa.nome || "Minha empresa",
-      empresaEmail: empresa.email || auth.currentUser.email || "",
       empresaWhatsapp: empresa.whatsapp || "",
       empresaCategoria: empresa.categoria || "",
       empresaAprovada: !!empresa.aprovado
@@ -357,7 +350,6 @@
     return auth.createUserWithEmailAndPassword(email, senha)
       .then(function(cred) {
         var payload = Object.assign({}, dados, {
-          email: email,
           authUid: cred.user.uid,
           aprovado: false,
           premium: false,
@@ -367,8 +359,17 @@
         });
 
         delete payload.senha;
+        delete payload.email;
 
-        return db.collection(collections.empresas).doc(cred.user.uid).set(payload)
+        // A empresa aprovada e publica; o e-mail de login vai para o contato privado.
+        var batch = db.batch();
+        batch.set(db.collection(collections.empresasContatos).doc(cred.user.uid), {
+          email: normalizeEmail(cred.user.email || email),
+          atualizadoEm: nowServer()
+        });
+        batch.set(db.collection(collections.empresas).doc(cred.user.uid), payload);
+
+        return batch.commit()
           .then(function() {
             return guardarInteresse(cred.user.uid);
           })
@@ -981,10 +982,19 @@
   bridge.listarEmpresasGestor = function() {
     ensureConfigured();
 
-    return db.collection(collections.empresas)
-      .get()
-      .then(function(snapshot) {
-        var lista = snapshot.docs.map(normalizeSnapshot);
+    // Sem os contatos a lista ainda abre, so que sem os e-mails.
+    var contatos = db.collection(collections.empresasContatos).get().catch(function(error) {
+      console.error("Nao foi possivel carregar os e-mails das empresas:", error);
+      return { docs: [] };
+    });
+
+    return Promise.all([db.collection(collections.empresas).get(), contatos])
+      .then(function(resultados) {
+        var emails = {};
+        resultados[1].docs.forEach(function(doc) { emails[doc.id] = doc.data().email; });
+        var lista = resultados[0].docs.map(function(doc) {
+          return mapEmpresa(doc, emails[doc.id]);
+        });
         lista.sort(function(a, b) {
           function stamp(item) {
             var value = item && item.createdAt;
@@ -1000,6 +1010,68 @@
         });
         return lista;
       });
+  };
+
+  // Cadastros feitos antes da mudanca ainda guardam o e-mail em documentos publicos.
+  function buscarEmailsPublicos() {
+    return Promise.all([collections.empresas, collections.vagas, collections.ofertas].map(function(nome) {
+      return db.collection(nome).get();
+    })).then(function(resultados) {
+      function comCampo(snapshot, campo) {
+        return snapshot.docs.filter(function(doc) {
+          return Object.prototype.hasOwnProperty.call(doc.data(), campo);
+        });
+      }
+      return {
+        empresas: comCampo(resultados[0], "email"),
+        conteudos: comCampo(resultados[1], "empresaEmail").concat(comCampo(resultados[2], "empresaEmail"))
+      };
+    });
+  }
+
+  bridge.contarEmailsPublicos = function() {
+    ensureConfigured();
+    return buscarEmailsPublicos().then(function(achados) {
+      return achados.empresas.length + achados.conteudos.length;
+    });
+  };
+
+  // Pode ser repetida: cada empresa muda por inteiro ou nao muda.
+  bridge.protegerEmailsGestor = function() {
+    ensureConfigured();
+    var remover = firebase.firestore.FieldValue.delete();
+
+    return buscarEmailsPublicos().then(function(achados) {
+      var passos = achados.empresas.map(function(doc) {
+        return function() {
+          var contatoRef = db.collection(collections.empresasContatos).doc(doc.id);
+          return contatoRef.get().then(function(contato) {
+            var batch = db.batch();
+            if (!contato.exists) {
+              batch.set(contatoRef, { email: doc.data().email, atualizadoEm: nowServer() });
+            }
+            batch.update(doc.ref, { email: remover, atualizadoEm: nowServer() });
+            return batch.commit();
+          });
+        };
+      });
+
+      for (var i = 0; i < achados.conteudos.length; i += 400) {
+        (function(parte) {
+          passos.push(function() {
+            var batch = db.batch();
+            parte.forEach(function(doc) {
+              batch.update(doc.ref, { empresaEmail: remover, atualizadoEm: nowServer() });
+            });
+            return batch.commit();
+          });
+        })(achados.conteudos.slice(i, i + 400));
+      }
+
+      return passos.reduce(function(anterior, passo) {
+        return anterior.then(passo);
+      }, Promise.resolve());
+    });
   };
 
   bridge.listarCandidaturasGestor = function() {

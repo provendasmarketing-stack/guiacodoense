@@ -124,6 +124,10 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
           <option value="destaque">Somente destaque</option>
         </select>
       </div>
+      <div id="emails-publicos" style="display:none;margin-bottom:14px">
+        <div class="hint" id="emails-publicos-txt" style="margin-bottom:8px"></div>
+        <button type="button" class="btn btn-primary" id="btn-emails" onclick="protegerEmails()">Proteger e-mails</button>
+      </div>
       <div class="alert ok" id="msg-ok"></div>
       <div class="alert err" id="msg-err"></div>
       <div class="list" id="lista-empresas"></div>
@@ -483,9 +487,40 @@ function fmtData(item) {
 }
 
 function carregarOperacaoGeral() {
+  verificarEmailsPublicos();
   carregarEmpresasOperacao();
   carregarCandidaturasOperacao();
   carregarInteressesOperacao();
+}
+
+function verificarEmailsPublicos() {
+  return window.guiaFirebase.contarEmailsPublicos().then(function(total) {
+    document.getElementById('emails-publicos').style.display = total ? 'block' : 'none';
+    document.getElementById('emails-publicos-txt').textContent =
+      'E-mails de empresas ainda fora da área privada: ' + total + (total === 1 ? ' registro.' : ' registros.') +
+      ' O botão guarda esses e-mails na área privada e os tira dos cadastros, vagas e ofertas.';
+    return total;
+  }).catch(function(error) {
+    console.error('Erro ao verificar e-mails públicos:', error);
+  });
+}
+
+function protegerEmails() {
+  const btn = document.getElementById('btn-emails');
+  btn.disabled = true;
+  btn.textContent = 'Protegendo...';
+  hideError('msg-err');
+
+  window.guiaFirebase.protegerEmailsGestor().then(function() {
+    showOk('E-mails protegidos.');
+    return carregarEmpresasOperacao();
+  }).catch(function(error) {
+    console.error(error);
+    showError('msg-err', 'Não foi possível proteger todos os e-mails. Tente de novo; o que já foi feito está salvo.');
+  }).then(verificarEmailsPublicos).then(function() {
+    btn.disabled = false;
+    btn.textContent = 'Proteger e-mails';
+  });
 }
 
 function carregarInteressesOperacao() {

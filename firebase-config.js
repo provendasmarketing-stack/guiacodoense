@@ -10,6 +10,7 @@ window.GUIA_FIREBASE_CONFIG = {
 
 window.GUIA_FIREBASE_COLLECTIONS = {
   empresas: "empresas",
+  empresasContatos: "empresas_contatos",
   usuarios: "usuarios",
   candidaturas: "candidaturas",
   interessesPlanos: "interesses_planos",

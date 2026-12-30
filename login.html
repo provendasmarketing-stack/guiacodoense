@@ -427,6 +427,7 @@ body::before{
   <div class="login-footer">
     <p>Precisa de ajuda?</p>
     <a href="mailto:provendasmarketing@gmail.com">provendasmarketing@gmail.com</a>
+    <p style="margin-top:10px"><a href="termos.html">Termos de Uso</a> · <a href="privacidade.html">Política de Privacidade</a></p>
   </div>
 </div>
 
@@ -436,6 +437,8 @@ body::before{
 <script src="./firebase-config.js"></script>
 <script src="./firebase-bridge.js"></script>
 <script>
+const MSG_SEM_EMPRESA = 'Esta conta não tem empresa cadastrada. Se você é pessoa física, entre pela página inicial do Guia. Se tem uma empresa, use o e-mail do cadastro dela.';
+
 window.addEventListener('DOMContentLoaded', function() {
   if (!window.guiaFirebase || !window.guiaFirebase.isConfigured()) {
     mostrarAlert('Configure o Firebase no arquivo firebase-config.js antes de usar o login.', 'erro');
@@ -447,6 +450,10 @@ window.addEventListener('DOMContentLoaded', function() {
     mostrarAlert('Sua empresa ainda está em análise. O painel será liberado após aprovação.', 'erro');
   } else if (params.get('status') === 'sessao') {
     mostrarAlert('Sua sessão expirou. Entre novamente para acessar o painel.', 'erro');
+  } else if (params.get('status') === 'entrar') {
+    mostrarAlert('Entre com a conta da sua empresa para acessar o painel.', 'erro');
+  } else if (params.get('status') === 'sem-empresa') {
+    mostrarAlert(MSG_SEM_EMPRESA, 'erro');
   }
 
   window.guiaFirebase.observarEmpresaLogada(function(empresa) {
@@ -505,16 +512,19 @@ async function fazerLogin(event) {
   } catch (error) {
     console.error('Erro no login:', error);
 
-    if (error && error.code === 'auth/user-not-found') {
-      mostrarAlert('E-mail não encontrado. Cadastre sua empresa primeiro.', 'erro');
-    } else if (error && error.code === 'auth/wrong-password') {
-      mostrarAlert('Senha incorreta. Tente novamente.', 'erro');
+    // O Firebase não informa se o erro está no e-mail ou na senha.
+    if (error && ['auth/invalid-credential', 'auth/user-not-found', 'auth/wrong-password'].indexOf(error.code) > -1) {
+      mostrarAlert('E-mail ou senha incorretos. Confira os dois ou use "Esqueci minha senha".', 'erro');
+    } else if (error && error.code === 'auth/too-many-requests') {
+      mostrarAlert('Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.', 'erro');
+    } else if (error && error.code === 'auth/network-request-failed') {
+      mostrarAlert('Sem conexão. Confira sua internet e tente novamente.', 'erro');
     } else if (error && error.code === 'empresa/not-approved') {
       mostrarAlert('Sua empresa ainda está em análise. O acesso ao painel será liberado após aprovação.', 'erro');
     } else if (error && error.code === 'empresa/not-found') {
-      mostrarAlert('Encontramos o login, mas não localizamos o cadastro da empresa no painel.', 'erro');
+      mostrarAlert(MSG_SEM_EMPRESA, 'erro');
     } else {
-      mostrarAlert('Não foi possível entrar agora. Revise os dados e tente novamente.', 'erro');
+      mostrarAlert('Não foi possível entrar agora. Tente novamente em alguns minutos.', 'erro');
     }
 
     setBtnLoading(false);
@@ -538,7 +548,7 @@ async function recuperarSenha() {
 
   try {
     await firebase.auth().sendPasswordResetEmail(email);
-    mostrarAlert('Enviamos um link de recuperação para o e-mail informado.', 'sucesso');
+    mostrarAlert('Se este e-mail tiver uma conta no Guia, o link para criar uma nova senha chega em alguns minutos. Olhe também o spam.', 'sucesso');
   } catch (error) {
     console.error('Erro ao recuperar senha:', error);
     mostrarAlert('Não foi possível enviar o e-mail agora. Confira o endereço e tente novamente.', 'erro');

@@ -149,9 +149,10 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
 
   <div id="estado-login" class="login-card card">
     <div style="font-size:22px;font-weight:700;margin-bottom:6px">Entrar como gestor</div>
-    <div class="hint" style="margin-bottom:18px">Use um e-mail que esteja listado em <strong>GUIA_ADMIN_EMAILS</strong> no arquivo <strong>firebase-config.js</strong>.</div>
+    <div class="hint" style="margin-bottom:18px">Acesso só para a equipe do Guia. Use o e-mail e a senha de gestor.</div>
     <div class="alert err show" id="alerta-admin">Antes de usar esta tela, confirme que seu e-mail de gestor está cadastrado em <strong>firebase-config.js</strong> e que a conta existe no Firebase Auth.</div>
     <div class="alert err" id="login-err"></div>
+    <div class="alert ok" id="login-ok"></div>
     <div class="form-group">
       <label>E-mail do gestor</label>
       <input type="email" id="g-email" placeholder="seu@email.com">
@@ -168,6 +169,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);min-h
       </select>
     </div>
     <button class="btn btn-primary" style="width:100%" id="btn-gestor" onclick="loginGestor()">Entrar na operação</button>
+    <button type="button" class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="recuperarSenhaGestor()">Esqueci minha senha</button>
   </div>
 </div>
 
@@ -265,6 +267,7 @@ function btnReset() {
 
 function loginGestor() {
   hideError('login-err');
+  hideError('login-ok');
   const email = document.getElementById('g-email').value.trim();
   const senha = document.getElementById('g-senha').value;
   const lembrar = document.getElementById('g-lembrar').value === 'sim';
@@ -282,10 +285,33 @@ function loginGestor() {
     .catch(function(error) {
       console.error(error);
       btnReset();
-      showError('login-err', error && error.code === 'admin/not-allowed'
-        ? 'Esse e-mail não está liberado como gestor. Atualize a lista GUIA_ADMIN_EMAILS.'
-        : 'Não foi possível entrar agora. Revise os dados e tente novamente.');
+      const mensagens = {
+        'admin/not-allowed': 'Esta conta não tem acesso de gestor.',
+        'auth/invalid-credential': 'E-mail ou senha incorretos. Confira os dois ou use "Esqueci minha senha".',
+        'auth/user-not-found': 'E-mail ou senha incorretos. Confira os dois ou use "Esqueci minha senha".',
+        'auth/wrong-password': 'E-mail ou senha incorretos. Confira os dois ou use "Esqueci minha senha".',
+        'auth/too-many-requests': 'Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.',
+        'auth/network-request-failed': 'Sem conexão. Confira sua internet e tente novamente.'
+      };
+      showError('login-err', (error && mensagens[error.code]) || 'Não foi possível entrar agora. Tente novamente em alguns minutos.');
     });
+}
+
+function recuperarSenhaGestor() {
+  hideError('login-err');
+  hideError('login-ok');
+  const email = document.getElementById('g-email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showError('login-err', 'Digite o e-mail de gestor para receber o link de nova senha.');
+    return;
+  }
+
+  firebase.auth().sendPasswordResetEmail(email).then(function() {
+    showError('login-ok', 'Se este e-mail tiver uma conta no Guia, o link para criar uma nova senha chega em alguns minutos. Olhe também o spam.');
+  }).catch(function(error) {
+    console.error(error);
+    showError('login-err', 'Não foi possível enviar o e-mail agora. Tente novamente em alguns minutos.');
+  });
 }
 
 function logoutGestor() {

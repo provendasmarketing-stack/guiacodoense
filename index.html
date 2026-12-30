@@ -217,6 +217,9 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
 /* === ERRO GERAL === */
 .form-erro-geral{display:none;background:#fff1f2;border:1px solid var(--err-bo);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--err);margin-bottom:12px;line-height:1.5}
 .form-erro-geral.on{display:block}
+.form-erro-geral.ok{background:#f0f9f4;border-color:rgba(26,107,60,.25);color:var(--g)}
+.legal{font-size:11px;color:var(--mu);line-height:1.6;margin:10px 0;text-align:center}
+.legal a{color:var(--g);font-weight:600}
 
 /* === LOGIN === */
 .ltbs{display:flex;border-bottom:1px solid var(--bo);margin-bottom:14px}
@@ -351,6 +354,7 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
   <div id="sn"><div class="sh"><div class="stt">Todas as empresas</div><div id="ncnt" style="font-size:10px;color:var(--mu)"></div></div><div class="ngrid" id="cn"></div></div>
   <div class="empty" id="emp-empty" style="display:none"><div>🔍</div>Nenhuma empresa encontrada.</div>
   <div class="loading" id="loading" style="display:none"><div>⏳</div>Carregando empresas...</div>
+  <p class="legal" style="margin-top:28px"><a href="termos.html">Termos de Uso</a> · <a href="privacidade.html">Política de Privacidade</a></p>
 </div>
 
 <!-- BANNER RODAPÉ -->
@@ -402,7 +406,7 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
           <input type="checkbox" id="l-lembrar" checked>
           <label for="l-lembrar">Lembrar meu acesso neste aparelho</label>
         </div>
-        <div style="text-align:right;margin-bottom:14px"><span style="font-size:11px;color:var(--mu);font-weight:600">Recuperação de senha em breve</span></div>
+        <div style="text-align:right;margin-bottom:14px"><button type="button" id="btn-recuperar" style="border:none;background:none;padding:4px 0;font-family:inherit;font-size:12px;color:var(--g);font-weight:600;cursor:pointer" onclick="recuperarSenhaUsuario()">Esqueci minha senha</button></div>
         <button class="bm2 bcf" id="btn-login-usuario" style="width:100%;margin-bottom:10px" onclick="entrarUsuario()">Entrar</button>
         <div style="text-align:center;font-size:12px;color:var(--mu)">Não tem conta? <span style="color:var(--g);cursor:pointer;font-weight:600" onclick="ltab('c',null)">Criar grátis</span></div>
         <div style="border-top:1px solid var(--bo);margin-top:16px;padding-top:12px;text-align:center"><span style="font-size:11px;color:var(--mu)">É empresa? </span><span style="font-size:11px;color:var(--g);cursor:pointer;font-weight:600" onclick="simL()">Entrar no painel empresarial</span></div>
@@ -439,6 +443,7 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
             </div>
           </div>
           <input type="hidden" id="u-tipo" value="pessoa_fisica">
+          <p class="legal">Ao criar a conta, você concorda com os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e confirma que leu a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
           <button class="bm2 bcf" id="btn-usuario" style="width:100%;margin-top:6px" onclick="enviarUsuario()">
             Criar conta grátis
           </button>
@@ -540,6 +545,7 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
           </select>
         </div>
         <div class="fi-hint" style="margin-bottom:16px">Após o envio, sua empresa entra em análise. Quando for aprovada, esse e-mail e essa senha servirão para acessar o painel.</div>
+        <p class="legal">Ao enviar, você concorda com os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e confirma que leu a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>. Os dados da empresa aprovada, inclusive o e-mail, ficam públicos.</p>
         <button id="btn-cadastro" class="bm2 bcf" style="width:100%;padding:12px;font-size:14px" onclick="enviarCadastro()">
           Enviar cadastro grátis ✓
         </button>
@@ -625,6 +631,7 @@ body{font-family:'DM Sans',sans-serif;background:#faf7f2;color:#1c2b22;overflow-
           <label>Experiência na área</label>
           <textarea id="v-exp" placeholder="Descreva brevemente. Se não tiver, escreva 'Sem experiência'." style="min-height:60px"></textarea>
         </div>
+        <p class="legal">Seus dados serão enviados à empresa desta vaga. Veja a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</p>
         <div class="v-actions">
           <button class="bm2 bcn" onclick="cM('vaga')">Fechar</button>
           <button id="btn-vaga" class="bm2 bcf" style="flex:2;padding:12px;font-size:14px" onclick="enviarCandidatura()">
@@ -967,9 +974,39 @@ function enviarUsuario() {
 }
 
 // ===== LOGIN: USUÁRIO =====
+function avisoLogin(texto, sucesso) {
+  var el = document.getElementById('err-login');
+  el.textContent = texto;
+  el.classList.toggle('ok', !!sucesso);
+  el.classList.add('on');
+}
+
+function recuperarSenhaUsuario() {
+  var email = document.getElementById('l-email').value.trim();
+  var btn = document.getElementById('btn-recuperar');
+  if (!isEmail(email)) {
+    marcarErro('l-email','e-l-email');
+    avisoLogin('Digite o e-mail da sua conta e toque de novo em "Esqueci minha senha".');
+    return;
+  }
+  if (!firebaseDisponivel()) { avisoLogin(erroFirebasePadrao()); return; }
+
+  limparErro('l-email','e-l-email');
+  btn.disabled = true;
+  firebase.auth().sendPasswordResetEmail(email).then(function() {
+    avisoLogin('Se este e-mail tiver uma conta no Guia, o link para criar uma nova senha chega em alguns minutos. Olhe também o spam.', true);
+  }).catch(function(err) {
+    console.error(err);
+    avisoLogin(err && err.code === 'auth/too-many-requests'
+      ? 'Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.'
+      : 'Não foi possível enviar o e-mail agora. Tente novamente em alguns minutos.');
+  }).then(function() { btn.disabled = false; });
+}
+
 function entrarUsuario() {
   var ok = true;
-  document.getElementById('err-login').classList.remove('on');
+  document.getElementById('err-login').classList.remove('on', 'ok');
+  document.getElementById('err-login').textContent = 'Confira seu e-mail e sua senha para entrar.';
 
   var email = document.getElementById('l-email').value.trim();
   var senha = document.getElementById('l-senha').value;
@@ -1004,7 +1041,7 @@ function entrarUsuario() {
       btnReset('btn-login-usuario', 'Entrar');
       document.getElementById('err-login').textContent =
         err && err.code === 'auth/invalid-credential'
-          ? 'E-mail ou senha incorretos. Tente novamente.'
+          ? 'E-mail ou senha incorretos. Confira os dois ou toque em "Esqueci minha senha".'
           : err && err.code === 'usuario/not-found'
             ? 'Esta conta não foi encontrada como pessoa física.'
             : 'Não foi possível entrar agora. Tente novamente.';
@@ -1107,7 +1144,7 @@ function resetLoginUsuario(){
   });
   document.getElementById('l-lembrar').checked = true;
   document.querySelectorAll('#lp-e .err-msg').forEach(function(e){e.classList.remove('on');});
-  document.getElementById('err-login').classList.remove('on');
+  document.getElementById('err-login').classList.remove('on', 'ok');
   document.getElementById('err-login').textContent = 'Confira seu e-mail e sua senha para entrar.';
   btnReset('btn-login-usuario', 'Entrar');
   var olho = document.querySelector('.pwt');

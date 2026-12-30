@@ -553,6 +553,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cr);color:var(--tx);overf
 <script src="./firebase-bridge.js"></script>
 <script>
 let empresaLogada = null;
+let saindo = false;
 let pararObservacaoPlano = null;
 let vagasEmpresa = [];
 let ofertasEmpresa = [];
@@ -587,7 +588,8 @@ function verificarAutenticacao() {
 
     if (!empresa || !user) {
       // O Firebase só chama esta função depois de recuperar o login salvo no aparelho.
-      window.location.href = 'login.html?status=sessao';
+      if (saindo) return;
+      window.location.href = 'login.html?status=' + (user ? 'sem-empresa' : (empresaLogada ? 'sessao' : 'entrar'));
       return;
     }
 
@@ -1102,9 +1104,11 @@ function fazerLogout() {
     return;
   }
 
+  saindo = true;
   window.guiaFirebase.signOutEmpresa().then(function() {
     window.location.href = 'login.html';
   }).catch(function(error) {
+    saindo = false;
     console.error('Erro ao sair:', error);
     alert('Não foi possível sair agora. Tente novamente.');
   });
